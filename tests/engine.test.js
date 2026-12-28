@@ -150,3 +150,23 @@ test('dirty notifications are emitted while preview changes and after commit', (
   assert.ok(dirty.includes('preview'));
   assert.ok(dirty.includes('commit'));
 });
+
+
+test('does not accept the obsolete one-canvas drawing constructor', () => {
+  const obsoleteCanvas = {width:80,height:60,getContext:()=>new FakeContext()};
+  assert.throws(() => new DrawingEngine(obsoleteCanvas), TypeError);
+});
+
+test('can refresh its current raster reference after a document replacement', () => {
+  const first = createLayer('before');
+  const second = createLayer('after');
+  let active = first.layer;
+  const {engine} = createEngine(() => active);
+  assert.equal(engine.syncActiveRasterLayer().id, 'before');
+  active = second.layer;
+  assert.equal(engine.syncActiveRasterLayer().id, 'after');
+  engine.beginStroke({x:2,y:2,pressure:1});
+  engine.endStroke();
+  assert.ok(second.context.operations.some(operation => operation[0] === 'stroke'));
+  assert.equal(first.context.operations.length, 0);
+});
