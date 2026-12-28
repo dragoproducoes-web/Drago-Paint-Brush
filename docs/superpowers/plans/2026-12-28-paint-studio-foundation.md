@@ -67,15 +67,17 @@
 - Create: `index.html`
 - Create: `styles.css`
 - Create: `src/main.js`
+- Create: `src/viewport.js`
+- Create: `tests/viewport.test.js`
 
 **Interfaces:**
 - Consumes: `DrawingEngine` from Task 2.
+- Produces: `pointerToCanvasPoint(clientX, clientY, rect, canvasWidth, canvasHeight)`, `zoomScrollOffset(scrollOffset, pointerOffset, oldZoom, newZoom)`, and `clampZoom(value)`.
 - DOM contracts: `#drawing-canvas`, `#tool-rail`, `#brush-size`, `#brush-opacity`, `#brush-stabilization`, `#color-picker`, `#undo-button`, `#redo-button`, `#clear-button`, `#new-button`, `#open-button`, `#image-input`, `#export-button`, `#zoom-in`, `#zoom-out`, and `#zoom-value`.
 
-- [ ] **Step 1: Add UI contract checks** that read the shipped HTML and verify the required IDs exist and the app loads its entrypoint as an ES module.
-- [ ] **Step 2: Run `npm test` and verify the contract test fails** before the interface exists.
+- [ ] **Step 1: Write failing viewport tests** for high-DPI/zoom coordinate mapping, zero-sized bounds and zoom anchoring.
 - [ ] **Step 3: Implement the responsive dark studio UI** with working tool selection, brush controls, pointer capture, stabilised strokes, undo/redo, clear/new, open image, PNG export, zoom, and keyboard shortcuts.
-- [ ] **Step 4: Run `npm test` and verify the UI contract and logic tests pass.**
+- [ ] **Step 4: Run the complete `npm test` suite and verify viewport and engine tests pass.**
 - [ ] **Step 5: Commit** as `feat: build Drago Paint Studio interface`.
 
 ### Task 4: Local recovery, documentation and static deployment
