@@ -60,11 +60,11 @@ These facts mean editable text cannot be added safely as a standalone overlay. I
 
 ## Proposed interaction and UI
 
-- Add `Texto` to the tool rail. Clicking an empty area creates a text object with a practical default frame; dragging can define its initial frame. Clicking an existing text object selects it. Double-clicking the selected object or choosing its layer opens editing.
+- Add `Texto` to the tool rail. Clicking an empty area creates a text object at that document coordinate with a default 480 × 160 px frame, clamped to document bounds, initial content `Texto`, and immediate focus in the inspector's multiline editor. Dragging on empty canvas defines the initial frame instead. Clicking an existing text object selects it; double-clicking it or choosing its layer opens editing. Empty newly created text canceled without content is discarded.
 - The right inspector shows text controls when a text layer is active. Content editing uses a multiline field; changes preview live and commit as one edit when the user finishes the field interaction.
 - A selection rectangle appears around the active text object. Drag inside to move it; corner handles resize it; a rotation handle rotates it. Side handles change frame width and reflow the text without silently changing its chosen font size. Corner resizing scales the object proportionally, including its font size.
 - The inspector also exposes a compact layer list. Each row identifies its type and name and offers visibility and lock controls; selected-layer actions provide add, duplicate, rename, reorder, opacity, and delete.
-- When a raster layer is active, existing brush controls remain available. The current canvas viewport, zoom, scrollbars, color well, line preview, and keyboard shortcuts must remain functional.
+- When a raster layer is active, existing brush controls remain available. If a text layer is selected and the user switches to a painting tool, automatically reactivate the most recently used editable raster layer; if none exists, create a new transparent raster layer above the selected content. Selecting the Text tool reactivates the selected text layer or creates a new one on the next canvas interaction. The current canvas viewport, zoom, scrollbars, color well, line preview, and keyboard shortcuts must remain functional.
 - On narrow screens, the inspector and layer list must remain reachable by normal page scrolling; no panel may cover the drawing surface or make the canvas impossible to pan.
 
 ## Document and layer model
@@ -73,7 +73,7 @@ The implementation should establish explicit model boundaries rather than puttin
 
 A document contains width, height, name, schema version, and an ordered array of layers. All layers share stable ID, name, type, visibility, opacity, and lock metadata.
 
-- A raster layer owns a document-sized in-memory canvas and 2D context. Its serialized representation is a PNG blob.
+- A raster layer owns a document-sized in-memory canvas and 2D context. Its serialized representation is a PNG blob. New documents contain a locked white `Papel` layer at the bottom and a transparent editable `Camada 1` above it. Imported images and migrated legacy flattened drawings become a locked base raster layer with a transparent editable paint layer above; the base can be explicitly unlocked.
 - A text layer owns text content, frame position and size, rotation, font family, font size, weight, style, fill color, horizontal alignment, line spacing, and letter spacing. Its serialized representation is structured data, not an image blob.
 - The compositor renders a layer through a type-specific renderer. Its interface should leave a clear extension point for future blend modes, masks, and additional layer types; this milestone only exposes normal compositing and does not pretend unsupported modes or masks already work.
 - The displayed canvas is a composite output, not the editable storage surface. Drawing tools receive the active raster layer's canvas/context. Selection overlays remain separate from document pixels.
@@ -125,3 +125,17 @@ Unless testing reveals a concrete incompatibility, the implementation should:
 - coalesce live text-control updates into one undoable edit per completed edit interaction;
 - retain the existing system-font approach and provide a curated list of common system font families, without downloading or bundling fonts;
 - keep the current document dimension limits and use a composite dirty flag/requestAnimationFrame to avoid recompositing the whole document unnecessarily.
+
+
+## Review pass — resolved interaction details
+
+The design was reviewed as the implementer using the builder-check questions. No separate subagent-dispatch tool is available in this session, so the review was performed directly rather than claiming an independent review.
+
+- **Initial text creation:** clicking empty canvas creates a 480 × 160 px frame at the clicked document coordinate, starts with the editable string `Texto`, and focuses the multiline inspector editor. Dragging creates the initial frame. A newly created empty text layer canceled before content is entered is removed.
+- **Painting while a text layer is selected:** switching to a paint tool reactivates the most recently used editable raster layer; if no editable raster layer exists, a transparent layer is created above the selected content. This avoids painting into the composite or silently rasterizing text.
+- **New and imported documents:** a new document starts with locked white `Papel` below transparent `Camada 1`. An imported image or legacy flattened autosave is preserved as a locked base raster layer with a transparent editable layer above it. The user can explicitly unlock the base.
+- **Text resizing:** side handles change frame width and reflow without changing the selected font size; corner handles scale the object proportionally, including its font size; rotation uses a separate handle.
+- **Undo granularity:** live edits preview immediately, but inspector typing is grouped into one command when the edit interaction is committed. Canvas transforms each produce one command on pointer release.
+- **History memory:** keep the current approximate 128 MB history budget at the document level; discard oldest commands as needed rather than keeping unbounded full-document snapshots.
+
+No remaining question requires the user to decide before a build plan can be made. These details are proposed design defaults and are subject to the user's approval of this document.
