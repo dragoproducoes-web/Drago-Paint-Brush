@@ -67,8 +67,8 @@ test('corner handles scale the frame and font proportionally around the opposite
   assert.ok(Math.abs(scaled.width - 300) < 1e-9);
   assert.ok(Math.abs(scaled.height - 150) < 1e-9);
   assert.ok(Math.abs(scaled.fontSize - 60) < 1e-9);
-  assert.equal(scaled.x, 100);
-  assert.equal(scaled.y, 80);
+  assert.ok(Math.abs(scaled.x - 100) < 1e-9);
+  assert.ok(Math.abs(scaled.y - 80) < 1e-9);
 });
 
 test('rotation handle adjusts angle and normalizes the result', () => {
