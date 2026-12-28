@@ -79,7 +79,7 @@ test('canvas viewport explicitly preserves vertical and horizontal scrolling', (
 });
 
 test('scrolling layout changes invalidate the previous offline cache', () => {
-  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v5['"]/);
+  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v7['"]/);
 });
 
 test('desktop canvas viewport stays bounded by the browser window while the inspector can extend the page', () => {
@@ -116,7 +116,7 @@ test('Text tool is reachable from the left rail and uses the T shortcut', () => 
 });
 
 test('editable text uses the document layer model and the shared chronological history', () => {
-  assert.ok(main.includes("import { createDocument, createRasterLayer, createTextLayer, findLayer, updateLayer } from './document.js'"));
+  assert.ok(main.includes("import { createDocument, createTextLayer, findLayer, updateLayer } from './document.js'"));
   assert.match(main, /import \{ DocumentHistory \} from '\.\/history\.js'/);
   assert.match(main, /import \{ createDocumentRasterSurfaces \} from '\.\/raster\.js'/);
   assert.match(main, /import \{ composeDocument \} from '\.\/compositor\.js'/);
@@ -252,7 +252,7 @@ test('offline app shell caches every module imported by the layered editor', () 
   ]) {
     assert.ok(serviceWorker.includes(path), 'Missing offline cache entry: ' + path);
   }
-  assert.match(serviceWorker, /drago-paint-studio-v6/);
+  assert.match(serviceWorker, /drago-paint-studio-v7/);
 });
 
 test('native document workflow no longer exposes the flattened-canvas engine bridge', () => {
@@ -271,15 +271,15 @@ test('the left tool rail is the single source of tool selection and the inspecto
   assert.match(markup, /<aside class="tool-rail"[^>]*aria-label="Ferramentas de desenho"/);
   assert.doesNotMatch(markup, /id="brush-presets"|data-preset=/);
   assert.match(markup, /id="text-tool-help"/);
-  assert.match(main, /inspector\.dataset\.activeTool\s*=\s*tool/);
-  assert.match(main, /\$\('#text-tool-help'\)\.hidden\s*=\s*tool\s*!==\s*'text'/);
+  assert.match(main, /inspector\.dataset\.activeTool\s*=\s*state\.tool/);
+  assert.match(main, /\$\('#text-tool-help'\)\.hidden\s*=\s*state\.tool\s*!==\s*'text'/);
   assert.match(styles, /\.inspector\[data-active-tool="text"\] \.settings-section/);
 });
 
 test('text controls are placed immediately after the layer manager and before brush controls', () => {
   const layers = markup.indexOf('id="layer-panel"');
   const text = markup.indexOf('id="text-inspector"');
-  const brush = markup.indexOf('class="settings-section"');
+  const brush = markup.indexOf('settings-section"');
   assert.ok(layers >= 0 && text > layers && brush > text);
   assert.match(markup, /Clique na tela para criar uma caixa de texto/);
 });
