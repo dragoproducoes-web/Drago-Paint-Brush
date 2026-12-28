@@ -8,19 +8,44 @@ function measureText(value) {
 
 function contextRecorder({ letterSpacing = undefined } = {}) {
   const calls = [];
+  const styleSnapshots = [];
+  const stateStack = [];
   const context = {
     calls,
+    styleSnapshots,
     globalAlpha: 1,
     fillStyle: '#000',
     font: '',
     textAlign: '',
     textBaseline: '',
-    save() { calls.push(['save']); },
-    restore() { calls.push(['restore']); },
+    save() {
+      stateStack.push({
+        globalAlpha: this.globalAlpha,
+        fillStyle: this.fillStyle,
+        font: this.font,
+        textAlign: this.textAlign,
+        textBaseline: this.textBaseline,
+        letterSpacing: this.letterSpacing
+      });
+      calls.push(['save']);
+    },
+    restore() {
+      Object.assign(this, stateStack.pop());
+      calls.push(['restore']);
+    },
     translate(x, y) { calls.push(['translate', x, y]); },
     rotate(angle) { calls.push(['rotate', angle]); },
     measureText(value) { return measureText(value); },
-    fillText(value, x, y) { calls.push(['fillText', value, x, y]); }
+    fillText(value, x, y) {
+      styleSnapshots.push({
+        globalAlpha: this.globalAlpha,
+        fillStyle: this.fillStyle,
+        font: this.font,
+        textAlign: this.textAlign,
+        letterSpacing: this.letterSpacing
+      });
+      calls.push(['fillText', value, x, y]);
+    }
   };
   if (letterSpacing !== undefined) context.letterSpacing = letterSpacing;
   return context;
@@ -114,6 +139,7 @@ test('draws each grapheme with manual letter spacing when the context lacks nati
     ['fillText', 'C', -26, -20]
   ]);
   assert.equal(context.globalAlpha, 1);
+  assert.equal(context.styleSnapshots[0].globalAlpha, 0.5);
   assert.ok(context.calls.some(call => call[0] === 'translate' && call[1] === 60 && call[2] === 40));
 });
 
@@ -124,7 +150,8 @@ test('uses native letterSpacing when the canvas context supports it', () => {
     fontFamily: 'Arial', fontSize: 20, fontWeight: 400, italic: false,
     color: '#000000', align: 'left', lineHeight: 1.2, letterSpacing: 3, opacity: 1
   });
-  assert.equal(context.letterSpacing, '3px');
+  assert.equal(context.letterSpacing, '0px');
+  assert.equal(context.styleSnapshots[0].letterSpacing, '3px');
   assert.deepEqual(context.calls.filter(call => call[0] === 'fillText'), [['fillText', 'AB', -50, -25]]);
 });
 
@@ -135,8 +162,10 @@ test('renders multiline text with opacity and aligns each line inside its frame'
     fontFamily: 'Arial', fontSize: 20, fontWeight: 700, italic: true,
     color: '#abcdef', align: 'center', lineHeight: 1.5, letterSpacing: 0, opacity: 0.4
   });
-  assert.equal(context.fillStyle, '#abcdef');
+  assert.equal(context.fillStyle, '#000');
   assert.equal(context.globalAlpha, 1);
+  assert.equal(context.styleSnapshots[0].fillStyle, '#abcdef');
+  assert.equal(context.styleSnapshots[0].globalAlpha, 0.4);
   assert.ok(context.calls.some(call => call[0] === 'rotate' && call[1] === 0));
   assert.deepEqual(context.calls.filter(call => call[0] === 'fillText').map(call => call.slice(1)), [
     ['A', 0, -30],
