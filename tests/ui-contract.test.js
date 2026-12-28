@@ -58,18 +58,18 @@ test('canvas viewport remains a bounded scroll region at desktop widths', () => 
 });
 
 test('desktop document keeps a real vertical page scroll instead of clipping the application', () => {
-  assert.match(styles, /html\\s*\\{[^}]*overflow-y:\\s*auto/s);
-  assert.match(styles, /body\\s*\\{[^}]*overflow-y:\\s*auto/s);
-  assert.match(styles, /\\.app-shell\\s*\\{[^}]*min-height:\\s*100dvh/s);
-  assert.match(styles, /\\.app-shell\\s*\\{[^}]*height:\\s*auto/s);
+  assert.match(styles, /html\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /body\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /\.app-shell\s*\{[^}]*min-height:\s*100dvh/s);
+  assert.match(styles, /\.app-shell\s*\{[^}]*height:\s*auto/s);
 });
 
 test('canvas viewport explicitly preserves vertical and horizontal scrolling', () => {
-  const viewport = styles.match(/\\.canvas-viewport\\s*\\{([^}]*)\\}/)?.[1] ?? '';
-  assert.match(viewport, /overflow-x:\\s*auto/);
-  assert.match(viewport, /overflow-y:\\s*scroll/);
-  assert.match(viewport, /scrollbar-gutter:\\s*stable/);
-  const stage = styles.match(/\\.stage-inner\\s*\\{([^}]*)\\}/)?.[1] ?? '';
-  assert.match(stage, /align-items:\\s*safe center/);
-  assert.match(stage, /justify-content:\\s*safe center/);
+  const viewport = styles.match(/\.canvas-viewport\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(viewport, /overflow-x:\s*auto/);
+  assert.match(viewport, /overflow-y:\s*scroll/);
+  assert.match(viewport, /scrollbar-gutter:\s*stable/);
+  const stage = styles.match(/\.stage-inner\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(stage, /align-items:\s*safe center/);
+  assert.match(stage, /justify-content:\s*safe center/);
 });
