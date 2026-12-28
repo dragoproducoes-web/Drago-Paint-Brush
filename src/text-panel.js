@@ -72,6 +72,7 @@ export function createTextPanel({
   const cancelButton = root.querySelector('#text-cancel');
   const contentControl = controls.get('text');
   let editSession = null;
+  let isTextEditing = false;
 
   function selectedLayer() {
     const layer = getSelectedTextLayer();
@@ -80,6 +81,7 @@ export function createTextPanel({
 
   function populate(layer) {
     root.hidden = !layer;
+    root.dataset.editing = isTextEditing && layer ? 'true' : 'false';
     if (!layer) return;
     for (const [key, control] of controls) {
       if (!control) continue;
@@ -106,6 +108,9 @@ export function createTextPanel({
     const session = editSession;
     const after = {...session.layer};
     editSession = null;
+    isTextEditing = false;
+    root.dataset.editing = 'false';
+    populate(selectedLayer());
     if (JSON.stringify(session.before) !== JSON.stringify(after)) {
       commitEdit(session.before, after);
       onDirty();
@@ -118,6 +123,8 @@ export function createTextPanel({
     if (!editSession) return false;
     const session = editSession;
     editSession = null;
+    isTextEditing = false;
+    root.dataset.editing = 'false';
     updateTextLayer(session.layerId, session.before);
     Object.assign(session.layer, session.before);
     populate(selectedLayer());
@@ -172,7 +179,9 @@ export function createTextPanel({
     beginEdit() {
       const started = beginEdit();
       if (started) {
+        isTextEditing = true;
         root.hidden = false;
+        root.dataset.editing = 'true';
         contentControl?.focus?.();
       }
       return started;
