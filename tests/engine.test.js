@@ -43,12 +43,23 @@ test('pen pressure changes the effective brush width', () => {
   assert.equal(context.lineWidth, 10);
 });
 
-test('eraser uses destination-out compositing rather than painting white', () => {
+test('eraser paints white paper instead of punching transparent holes', () => {
   const { canvas, context } = createCanvas();
   const engine = new DrawingEngine(canvas);
-  engine.setBrush({ tool: 'eraser', color: '#ffffff' });
+  engine.setBrush({ tool: 'eraser', color: '#e45f4f', opacity: 1 });
   engine.beginStroke({ x: 5, y: 5, pressure: 1 });
-  assert.equal(context.globalCompositeOperation, 'destination-out');
+  assert.equal(context.globalCompositeOperation, 'source-over');
+  assert.equal(context.strokeStyle, '#ffffff');
+  assert.equal(context.globalAlpha, 1);
+});
+
+test('marker strokes use rounded caps and joins instead of square ends', () => {
+  const { canvas, context } = createCanvas();
+  const engine = new DrawingEngine(canvas);
+  engine.setBrush({ tool: 'marker' });
+  engine.beginStroke({ x: 5, y: 5, pressure: 1 });
+  assert.equal(context.lineCap, 'round');
+  assert.equal(context.lineJoin, 'round');
 });
 
 test('undo and redo restore the corresponding canvas snapshots', () => {
