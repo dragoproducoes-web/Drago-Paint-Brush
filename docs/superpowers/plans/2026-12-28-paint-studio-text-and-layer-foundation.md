@@ -1,6 +1,6 @@
 # Drago Paint Studio — Text and Layer Foundation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Deliver an editable Text tool and a real mixed raster/text layer system, with shared composition, chronological undo/redo, versioned local persistence, and PNG export.
 
@@ -93,11 +93,11 @@
 - `updateLayer(document, layerId, patch) -> boolean`
 - Layer types are exactly `raster` and `text`; layer order is bottom-to-top.
 
-- [ ] **Step 1: Write failing model tests.** Cover schema version 2, 1400 × 900 defaults, stable injected IDs, locked white-background descriptor plus transparent paint descriptor, text style defaults, invalid opacity/dimensions, stable layer lookup, reorder boundaries, and protection against deleting the required background.
-- [ ] **Step 2: Run `node --test tests/document.test.js`.** Expected: failures because the document model does not exist.
-- [ ] **Step 3: Implement the pure document model.** Keep HTML canvas objects out of this serializable module. A new document has a bottom `Papel` raster descriptor (locked) and `Camada 1` (visible, opacity 1, unlocked) above it. Keep selected and active layer IDs explicit.
-- [ ] **Step 4: Re-run `node --test tests/document.test.js`.** Expected: all document model tests pass.
-- [ ] **Step 5: Commit Task 1.**
+- [x] **Step 1: Write failing model tests.** Cover schema version 2, 1400 × 900 defaults, stable injected IDs, locked white-background descriptor plus transparent paint descriptor, text style defaults, invalid opacity/dimensions, stable layer lookup, reorder boundaries, and protection against deleting the required background.
+- [x] **Step 2: Run `node --test tests/document.test.js`.** Expected: failures because the document model does not exist.
+- [x] **Step 3: Implement the pure document model.** Keep HTML canvas objects out of this serializable module. A new document has a bottom `Papel` raster descriptor (locked) and `Camada 1` (visible, opacity 1, unlocked) above it. Keep selected and active layer IDs explicit.
+- [x] **Step 4: Re-run `node --test tests/document.test.js`.** Expected: all document model tests pass.
+- [x] **Step 5: Commit Task 1.**
 
 ### Task 2: Raster surfaces and the layer compositor
 
@@ -115,11 +115,11 @@
 - `rasterSurfaces` is a `Map<layerId, { canvas, context }>`; text rendering is dispatched through the supplied renderer.
 - The compositor clears the target, then paints visible layers bottom-to-top with per-layer opacity. Unsupported future blend modes/masks remain absent; the compositor keeps one isolated per-layer operation boundary for them.
 
-- [ ] **Step 1: Write failing raster/compositor tests.** Verify transparent new surfaces, exact document dimensions, clone independence, hidden-layer omission, bottom-to-top order, per-layer opacity, and correct raster/text renderer dispatch using fake canvas contexts.
-- [ ] **Step 2: Run `node --test tests/raster.test.js tests/compositor.test.js`.** Expected: missing-module failures.
-- [ ] **Step 3: Implement raster surfaces and composition.** Use regular HTML canvas elements rather than requiring `OffscreenCanvas`. Mark the bottom paper descriptor explicitly as the required background role/color so `createDocumentRasterSurfaces` fills it opaque white; all editable paint surfaces begin transparent.
-- [ ] **Step 4: Re-run the two test files.** Expected: all surface and compositor tests pass.
-- [ ] **Step 5: Commit Task 2.**
+- [x] **Step 1: Write failing raster/compositor tests.** Verify transparent new surfaces, exact document dimensions, clone independence, hidden-layer omission, bottom-to-top order, per-layer opacity, and correct raster/text renderer dispatch using fake canvas contexts.
+- [x] **Step 2: Run `node --test tests/raster.test.js tests/compositor.test.js`.** Expected: missing-module failures.
+- [x] **Step 3: Implement raster surfaces and composition.** Use regular HTML canvas elements rather than requiring `OffscreenCanvas`. Mark the bottom paper descriptor explicitly as the required background role/color so `createDocumentRasterSurfaces` fills it opaque white; all editable paint surfaces begin transparent.
+- [x] **Step 4: Re-run the two test files.** Expected: all surface and compositor tests pass.
+- [x] **Step 5: Commit Task 2.**
 
 ### Task 3: One chronological document history
 
@@ -134,11 +134,11 @@
 - `history.redo() -> boolean`
 - Read-only `history.canUndo`, `history.canRedo`, `history.usedBytes`.
 
-- [ ] **Step 1: Write failing command-history tests.** Verify chronological order across different command types, redo-branch truncation after a new command, oldest-command eviction under the byte cap, oversized-command behavior, zero-byte metadata commands, and notification after push/undo/redo.
-- [ ] **Step 2: Run `node --test tests/history.test.js`.** Expected: missing-module failures.
-- [ ] **Step 3: Implement reversible command history.** Commands are already applied when pushed; undo/redo invoke their closures. Evict oldest commands while retaining the newest command and enforce the approximate 128 MB document-wide history budget.
-- [ ] **Step 4: Re-run `node --test tests/history.test.js`.** Expected: all history tests pass.
-- [ ] **Step 5: Commit Task 3.**
+- [x] **Step 1: Write failing command-history tests.** Verify chronological order across different command types, redo-branch truncation after a new command, oldest-command eviction under the byte cap, oversized-command behavior, zero-byte metadata commands, and notification after push/undo/redo.
+- [x] **Step 2: Run `node --test tests/history.test.js`.** Expected: missing-module failures.
+- [x] **Step 3: Implement reversible command history.** Commands are already applied when pushed; undo/redo invoke their closures. Evict oldest commands while retaining the newest command and enforce the approximate 128 MB document-wide history budget.
+- [x] **Step 4: Re-run `node --test tests/history.test.js`.** Expected: all history tests pass.
+- [x] **Step 5: Commit Task 3.**
 
 ### Task 4: Reconnect drawing tools to active raster layers
 
@@ -153,11 +153,11 @@
 - Engine drawing methods continue to be `setBrush`, `beginStroke`, `extendStroke`, `endStroke`, `beginLine`, `updateLine`, `endLine`, `undo`, and `redo`; undo/redo delegate to the shared history.
 - A completed raster stroke/line emits one history command targeting the exact raster layer it started on.
 
-- [ ] **Step 1: Extend engine tests to fail.** Verify drawing writes only to the active layer context, stroke commands store before/after pixels for that layer only, eraser uses `destination-out` on transparent raster surfaces, line preview remains separate, and a locked/missing active layer refuses to start a stroke.
-- [ ] **Step 2: Run `node --test tests/engine.test.js`.** Expected: failures against the current single-canvas engine.
-- [ ] **Step 3: Refactor the engine to resolve and capture the active raster layer at gesture start.** Store before/after `ImageData` for that surface, emit one command on completion, and call `onDocumentDirty` during preview updates and commits so the compositor remains live. Keep the existing brush formulas, interpolation, pressure, and straight-line preview behavior.
-- [ ] **Step 4: Re-run engine tests and prior brush/viewport tests.** Expected: all pass; no brush behavior regression.
-- [ ] **Step 5: Commit Task 4.**
+- [x] **Step 1: Extend engine tests to fail.** Verify drawing writes only to the active layer context, stroke commands store before/after pixels for that layer only, eraser uses `destination-out` on transparent raster surfaces, line preview remains separate, and a locked/missing active layer refuses to start a stroke.
+- [x] **Step 2: Run `node --test tests/engine.test.js`.** Expected: failures against the current single-canvas engine.
+- [x] **Step 3: Refactor the engine to resolve and capture the active raster layer at gesture start.** Store before/after `ImageData` for that surface, emit one command on completion, and call `onDocumentDirty` during preview updates and commits so the compositor remains live. Keep the existing brush formulas, interpolation, pressure, and straight-line preview behavior.
+- [x] **Step 4: Re-run engine tests and prior brush/viewport tests.** Expected: all pass; no brush behavior regression.
+- [x] **Step 5: Commit Task 4.**
 
 ### Task 5: Editable text renderer and transform geometry
 
@@ -176,13 +176,13 @@
 - `transformTextLayer(textLayer, transform, startPoint, currentPoint) -> TextLayer`
 - Supported handles: 4 sides, 4 corners, and one rotation handle.
 
-- [ ] **Step 1: Write failing typography tests.** Cover explicit newlines, word wrapping, long unbroken strings, accented Portuguese text, combining marks, emoji/surrogate pairs, letter-spacing fallback when native Canvas `letterSpacing` is unavailable, invalid font/size/color fallback, and opacity.
-- [ ] **Step 2: Write failing geometry tests.** Cover translated and rotated hit-tests, side-handle reflow without font-size change, proportional corner scaling including font size, rotation normalization, and misses outside the bounds.
-- [ ] **Step 3: Run `node --test tests/text.test.js tests/text-geometry.test.js`.** Expected: missing-module failures.
-- [ ] **Step 4: Implement text layout and rendering.** Use Canvas 2D `measureText`; avoid HTML injection by rendering the text value only through the canvas API. Keep text geometry in document coordinates.
-- [ ] **Step 5: Implement transform and handle geometry.** Convert pointer coordinates to rotated text-local coordinates before hit-testing; ensure the rotation and handle hit regions remain consistent regardless of viewport zoom.
-- [ ] **Step 6: Re-run both text test files.** Expected: all rendering/layout/geometry tests pass.
-- [ ] **Step 7: Commit Task 5.**
+- [x] **Step 1: Write failing typography tests.** Cover explicit newlines, word wrapping, long unbroken strings, accented Portuguese text, combining marks, emoji/surrogate pairs, letter-spacing fallback when native Canvas `letterSpacing` is unavailable, invalid font/size/color fallback, and opacity.
+- [x] **Step 2: Write failing geometry tests.** Cover translated and rotated hit-tests, side-handle reflow without font-size change, proportional corner scaling including font size, rotation normalization, and misses outside the bounds.
+- [x] **Step 3: Run `node --test tests/text.test.js tests/text-geometry.test.js`.** Expected: missing-module failures.
+- [x] **Step 4: Implement text layout and rendering.** Use Canvas 2D `measureText`; avoid HTML injection by rendering the text value only through the canvas API. Keep text geometry in document coordinates.
+- [x] **Step 5: Implement transform and handle geometry.** Convert pointer coordinates to rotated text-local coordinates before hit-testing; ensure the rotation and handle hit regions remain consistent regardless of viewport zoom.
+- [x] **Step 6: Re-run both text test files.** Expected: all rendering/layout/geometry tests pass.
+- [x] **Step 7: Commit Task 5.**
 
 ### Task 6: Text object creation, selection, movement, resizing, and rotation
 
@@ -198,12 +198,12 @@
 - Text drawing uses `drawTextLayer`; transforms use `getTextHandleAtPoint` and `transformTextLayer`.
 - The visible selection frame and handles live on a UI overlay, never in a raster layer or PNG export.
 
-- [ ] **Step 1: Add failing interaction-contract tests.** Verify `T` selects Text, click-empty creates a 480 × 160 px frame at the clicked document point, drag-empty defines its initial frame, double-click on a text object requests editing, and selection overlay is separate from export content.
-- [ ] **Step 2: Run `node --test tests/app-contract.test.js tests/text-geometry.test.js`.** Expected: new UI contract failures.
-- [ ] **Step 3: Add Text tool and a dedicated selection overlay.** Keep the current line-preview overlay for line rendering. Selection handles must not intercept brush pointer events when no text object is selected.
-- [ ] **Step 4: Wire canvas pointer interactions.** Prioritize handle hits, then selected/existing text hit tests, then creation on empty space. Use pointer capture for move/resize/rotate gestures and commit exactly one history command on pointer-up.
-- [ ] **Step 5: Verify geometry and UI contract tests.** Expected: all new tests pass; existing panning and line interactions remain intact.
-- [ ] **Step 6: Commit Task 6.**
+- [x] **Step 1: Add failing interaction-contract tests.** Verify `T` selects Text, click-empty creates a 480 × 160 px frame at the clicked document point, drag-empty defines its initial frame, double-click on a text object requests editing, and selection overlay is separate from export content.
+- [x] **Step 2: Run `node --test tests/app-contract.test.js tests/text-geometry.test.js`.** Expected: new UI contract failures.
+- [x] **Step 3: Add Text tool and a dedicated selection overlay.** Keep the current line-preview overlay for line rendering. Selection handles must not intercept brush pointer events when no text object is selected.
+- [x] **Step 4: Wire canvas pointer interactions.** Prioritize handle hits, then selected/existing text hit tests, then creation on empty space. Use pointer capture for move/resize/rotate gestures and commit exactly one history command on pointer-up.
+- [x] **Step 5: Verify geometry and UI contract tests.** Expected: all new tests pass; existing panning and line interactions remain intact.
+- [x] **Step 6: Commit Task 6.**
 
 ### Task 7: Text inspector and edit-session history
 
@@ -220,12 +220,12 @@
 - Inspector controls edit `text`, `fontFamily`, `fontSize`, `fontWeight`, `italic`, `color`, `align`, `lineHeight`, and `letterSpacing`.
 - Live input updates preview; one coherent history command is committed on blur or explicit commit. Undo/redo shortcuts do not fire while a text editor control has focus.
 
-- [ ] **Step 1: Write failing inspector contract tests.** Verify the control set and values, multiline editing, live preview, one history command per editing session, cancel behavior, and shortcut suppression while editing.
-- [ ] **Step 2: Run the targeted tests.** Expected: inspector contract failures.
-- [ ] **Step 3: Implement the text inspector.** Provide a curated system-font list without remote font downloads; validate and clamp numeric settings. Selecting an existing text layer repopulates the inspector with its exact values.
-- [ ] **Step 4: Wire edit-session lifecycle.** Capture one before-state, preview successive changes without growing history, then push one before/after command on commit. Flush or commit pending edits before switching layer, exporting, or autosaving.
-- [ ] **Step 5: Re-run inspector and shortcut tests.** Expected: one history operation per committed edit session.
-- [ ] **Step 6: Commit Task 7.**
+- [x] **Step 1: Write failing inspector contract tests.** Verify the control set and values, multiline editing, live preview, one history command per editing session, cancel behavior, and shortcut suppression while editing.
+- [x] **Step 2: Run the targeted tests.** Expected: inspector contract failures.
+- [x] **Step 3: Implement the text inspector.** Provide a curated system-font list without remote font downloads; validate and clamp numeric settings. Selecting an existing text layer repopulates the inspector with its exact values.
+- [x] **Step 4: Wire edit-session lifecycle.** Capture one before-state, preview successive changes without growing history, then push one before/after command on commit. Flush or commit pending edits before switching layer, exporting, or autosaving.
+- [x] **Step 5: Re-run inspector and shortcut tests.** Expected: one history operation per committed edit session.
+- [x] **Step 6: Commit Task 7.**
 
 ### Task 8: Layer panel and operations
 
@@ -243,12 +243,12 @@
 - Every layer row displays name and type and provides visibility/lock controls.
 - The panel exposes add raster, duplicate, rename, move up/down, opacity, and delete actions. Text layers use the same actions as raster layers.
 
-- [ ] **Step 1: Write failing layer UI and operation tests.** Verify add/select/rename/duplicate/reorder/visibility/lock/opacity/delete, selected-layer fallback after deletion, inability to delete the required paper layer, and refusal to paint into locked layers.
-- [ ] **Step 2: Run targeted tests.** Expected: failures for absent panel and any missing model operation.
-- [ ] **Step 3: Implement the layer panel.** Use accessible buttons and labels; keep each layer row compact, with an explicit active state and visible type distinction. Duplicating a raster layer must clone its pixels; deleting/reordering/undoing a raster layer must preserve or restore its matching runtime surface.
-- [ ] **Step 4: Route every layer mutation through the document model and global command history.** When deleting or locking the active paint layer, choose the next eligible unlocked raster layer; if none exists, create one above the current selection.
-- [ ] **Step 5: Verify tests and responsive layout contracts.** Expected: all operations are undoable and no operation changes the wrong layer.
-- [ ] **Step 6: Commit Task 8.**
+- [x] **Step 1: Write failing layer UI and operation tests.** Verify add/select/rename/duplicate/reorder/visibility/lock/opacity/delete, selected-layer fallback after deletion, inability to delete the required paper layer, and refusal to paint into locked layers.
+- [x] **Step 2: Run targeted tests.** Expected: failures for absent panel and any missing model operation.
+- [x] **Step 3: Implement the layer panel.** Use accessible buttons and labels; keep each layer row compact, with an explicit active state and visible type distinction. Duplicating a raster layer must clone its pixels; deleting/reordering/undoing a raster layer must preserve or restore its matching runtime surface.
+- [x] **Step 4: Route every layer mutation through the document model and global command history.** When deleting or locking the active paint layer, choose the next eligible unlocked raster layer; if none exists, create one above the current selection.
+- [x] **Step 5: Verify tests and responsive layout contracts.** Expected: all operations are undoable and no operation changes the wrong layer.
+- [x] **Step 6: Commit Task 8.**
 
 ### Task 9: Versioned project persistence and legacy migration
 
