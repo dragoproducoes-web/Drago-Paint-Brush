@@ -43,23 +43,48 @@ test('pen pressure changes the effective brush width', () => {
   assert.equal(context.lineWidth, 10);
 });
 
-test('eraser paints white paper instead of punching transparent holes', () => {
+test('eraser restores solid white paper even when brush opacity is below 100%', () => {
   const { canvas, context } = createCanvas();
   const engine = new DrawingEngine(canvas);
-  engine.setBrush({ tool: 'eraser', color: '#e45f4f', opacity: 1 });
+  engine.setBrush({ tool: 'eraser', color: '#e45f4f', opacity: 0.2 });
   engine.beginStroke({ x: 5, y: 5, pressure: 1 });
   assert.equal(context.globalCompositeOperation, 'source-over');
   assert.equal(context.strokeStyle, '#ffffff');
   assert.equal(context.globalAlpha, 1);
 });
 
-test('marker strokes use rounded caps and joins instead of square ends', () => {
+test('marker uses a dense wide stroke with rounded caps and joins', () => {
   const { canvas, context } = createCanvas();
   const engine = new DrawingEngine(canvas);
-  engine.setBrush({ tool: 'marker' });
+  engine.setBrush({ tool: 'marker', size: 20, opacity: 0.5 });
   engine.beginStroke({ x: 5, y: 5, pressure: 1 });
+  assert.equal(context.lineWidth, 30);
+  assert.equal(context.globalAlpha, 0.41);
   assert.equal(context.lineCap, 'round');
   assert.equal(context.lineJoin, 'round');
+});
+
+test('straight line previews on an overlay and commits one undoable document change', () => {
+  const { canvas, context } = createCanvas();
+  const { canvas: previewCanvas, context: previewContext } = createCanvas();
+  const engine = new DrawingEngine(canvas, { previewCanvas });
+
+  engine.setBrush({ color: '#e45f4f', size: 12, opacity: 0.7 });
+  assert.equal(engine.beginLine({ x: 5, y: 7, pressure: 1 }), true);
+  assert.equal(engine.history.canUndo, false);
+  assert.equal(context.snapshots, 1);
+
+  assert.equal(engine.updateLine({ x: 70, y: 40, pressure: 1 }), true);
+  assert.ok(previewContext.operations.some(operation => operation[0] === 'lineTo' && operation[1] === 70 && operation[2] === 40));
+  assert.equal(context.snapshots, 1);
+
+  assert.equal(engine.endLine(), true);
+  assert.ok(context.operations.some(operation => operation[0] === 'lineTo' && operation[1] === 70 && operation[2] === 40));
+  assert.ok(previewContext.operations.some(operation => operation[0] === 'clearRect'));
+  assert.equal(context.snapshots, 2);
+  assert.equal(engine.history.canUndo, true);
+  assert.equal(engine.undo(), true);
+  assert.equal(engine.redo(), true);
 });
 
 test('undo and redo restore the corresponding canvas snapshots', () => {
