@@ -1,9 +1,9 @@
 import { DrawingEngine } from './engine.js';
-import { sanitizeFilename, normalizeDocumentSize } from './core.js';
+import { sanitizeFilename } from './core.js';
 import { clampZoom, pointerToCanvasPoint, zoomScrollOffset, canvasStageSize, scrollViewportByWheel } from './viewport.js';
 import { ProjectStore } from './storage.js';
 import { serializeProject, migrateLegacyAutosave, hydrateProject, createDocumentFromImage, exportProjectPNG } from './project-io.js';
-import { createDocument, createRasterLayer, createTextLayer, findLayer, updateLayer } from './document.js';
+import { createDocument, createTextLayer, findLayer, updateLayer } from './document.js';
 import { createDocumentRasterSurfaces } from './raster.js';
 import { DocumentHistory } from './history.js';
 import { composeDocument } from './compositor.js';
