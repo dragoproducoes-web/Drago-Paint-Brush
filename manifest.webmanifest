@@ -1,0 +1,12 @@
+{
+  "name":"Drago Paint Studio",
+  "short_name":"Drago Paint",
+  "description":"Ateliê digital pessoal de desenho e pintura.",
+  "lang":"pt-BR",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#111317",
+  "theme_color":"#111317",
+  "icons":[{"src":"./icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
