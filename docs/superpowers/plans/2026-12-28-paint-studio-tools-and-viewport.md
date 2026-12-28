@@ -102,8 +102,8 @@
 - [x] **Step 4: Commit** as `docs: describe updated drawing tools and refresh offline cache`.
 
 ## Closing checks
-- Run `npm test` from a fresh process; expected: all tests pass with exit code 0.
-- Run `node --check` on every JavaScript module and test.
-- Confirm every tool control maps to real behavior.
-- Confirm no future feature is labelled as implemented.
-- Keep the branch unmerged and unpublished until explicit integration authorization.
+- [x] Run `npm test` from a fresh process; expected: all tests pass with exit code 0.
+- [x] Run `node --check` on every JavaScript module and test.
+- [x] Confirm every tool control maps to real behavior.
+- [x] Confirm no future feature is labelled as implemented.
+- [x] Keep the branch unmerged and unpublished until explicit integration authorization.
