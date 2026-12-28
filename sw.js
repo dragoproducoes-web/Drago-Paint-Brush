@@ -1,5 +1,15 @@
-const CACHE_NAME='drago-paint-studio-v5';
-const APP_FILES=['./','./index.html','./styles.css','./manifest.webmanifest','./icons/icon.svg','./src/core.js','./src/engine.js','./src/storage.js','./src/viewport.js','./src/main.js'];
+const CACHE_NAME='drago-paint-studio-v6';
+const APP_FILES=['./','./index.html','./styles.css','./manifest.webmanifest','./icons/icon.svg','./src/core.js','./src/engine.js','./src/storage.js','./src/viewport.js','./src/main.js',
+  './src/document.js',
+  './src/raster.js',
+  './src/compositor.js',
+  './src/history.js',
+  './src/text.js',
+  './src/text-geometry.js',
+  './src/text-panel.js',
+  './src/layer-manager.js',
+  './src/layer-panel.js',
+  './src/project-io.js',];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_FILES)).then(()=>self.skipWaiting()));
 });
