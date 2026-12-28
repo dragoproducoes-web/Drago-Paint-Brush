@@ -56,9 +56,9 @@ test('canvas work area keeps a usable minimum height inside the naturally growin
   assert.match(styles, /\.canvas-area\s*\{[^}]*grid-template-rows:\s*65px\s+minmax\(0,1fr\)\s+35px/s);
 });
 
-test('desktop document keeps a real vertical page scroll instead of clipping the application', () => {
-  assert.match(styles, /html\s*\{[^}]*overflow-y:\s*auto/s);
-  assert.match(styles, /body\s*\{[^}]*overflow-y:\s*auto/s);
+test('desktop document keeps a persistent root scrollbar and allows the page to grow', () => {
+  assert.match(styles, /html\s*\{[^}]*overflow-y:\s*scroll/s);
+  assert.match(styles, /body\s*\{[^}]*overflow:\s*visible/s);
   assert.match(styles, /\.app-shell\s*\{[^}]*min-height:\s*100dvh/s);
   assert.match(styles, /\.app-shell\s*\{[^}]*height:\s*auto/s);
 });
