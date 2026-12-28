@@ -321,6 +321,8 @@ test('global undo and redo shortcuts run before the text-input focus guard', () 
   assert.match(keydown, /commitPending:\(\) => textPanel\?\.commit\(\)/);
   assert.match(keydown, /undo:\(\) => engine\.undo\(\)/);
   assert.match(keydown, /redo:\(\) => engine\.redo\(\)/);
+  assert.match(keydown, /const resumeTextEditing = event\.target\?\.id === 'text-content'/);
+  assert.match(keydown, /if \(resumeTextEditing\) textPanel\?\.beginEdit\(\)/);
 });
 
 
