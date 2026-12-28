@@ -241,20 +241,25 @@ export class LayerManager {
     return this.commitMutation('Reordenar camada', () => moveLayer(document, layerId, targetIndex));
   }
 
-  toggleVisible(layerId) {
+  setVisible(layerId, visible) {
     const layer = findLayer(this.getDocument(), layerId);
-    if (!layer) return false;
+    if (!layer || typeof visible !== 'boolean' || layer.visible === visible) return false;
     return this.commitMutation('Alterar visibilidade da camada', () =>
-      updateLayer(this.getDocument(), layerId, { visible:!layer.visible })
+      updateLayer(this.getDocument(), layerId, { visible })
     );
   }
 
-  toggleLock(layerId) {
+  toggleVisible(layerId) {
+    const layer = findLayer(this.getDocument(), layerId);
+    return layer ? this.setVisible(layerId, !layer.visible) : false;
+  }
+
+  setLocked(layerId, locked) {
     const document = this.getDocument();
     const layer = findLayer(document, layerId);
-    if (!layer || layer.role === 'background') return false;
+    if (!layer || layer.role === 'background' || typeof locked !== 'boolean' || layer.locked === locked) return false;
     return this.commitMutation('Bloquear camada', () => {
-      const changed = updateLayer(document, layerId, { locked:!layer.locked });
+      const changed = updateLayer(document, layerId, { locked });
       if (!changed) return false;
       if (layer.type === 'raster' && document.activeRasterLayerId === layerId && layer.locked) {
         this.ensureActiveRaster();
@@ -267,6 +272,11 @@ export class LayerManager {
       }
       return true;
     });
+  }
+
+  toggleLock(layerId) {
+    const layer = findLayer(this.getDocument(), layerId);
+    return layer ? this.setLocked(layerId, !layer.locked) : false;
   }
 
   setOpacity(layerId, opacity) {
