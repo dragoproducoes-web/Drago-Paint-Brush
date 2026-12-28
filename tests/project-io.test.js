@@ -223,7 +223,7 @@ function compositeContext() {
     textBaseline:'alphabetic',
     letterSpacing:'0px',
     clearRect(...args) { operations.push(['clearRect',...args]); },
-    drawImage(image,x,y) { operations.push(['drawImage',image.id,x,y,this.globalAlpha]); },
+    drawImage(image,...args) { operations.push(['drawImage',image.id,...args,this.globalAlpha]); },
     save() {
       stack.push({
         globalAlpha:this.globalAlpha,
@@ -317,12 +317,15 @@ test('image import creates a locked image base and a separate transparent paint 
   assert.equal(paint.role,'content');
   assert.equal(paint.locked,false);
   assert.equal(imported.document.activeRasterLayerId,paint.id);
-  assert.deepEqual(imported.rasterSurfaces.get(base.id).context.operations[0],['drawImage',{id:'source-image'},0,0,160,90]);
+  assert.deepEqual(imported.rasterSurfaces.get(base.id).context.operations[0],['drawImage','source-image',0,0,160,90,1]);
   assert.deepEqual(imported.rasterSurfaces.get(paint.id).context.operations,[]);
 });
 
-test('image import refuses invalid and oversized source dimensions',async()=>{
+test('image import rejects invalid dimensions and scales oversized images to the document budget',async()=>{
   const {createDocumentFromImage,ProjectRestoreError}=await import('../src/project-io.js');
   assert.throws(()=>createDocumentFromImage({naturalWidth:0,naturalHeight:90}),ProjectRestoreError);
-  assert.throws(()=>createDocumentFromImage({naturalWidth:4096,naturalHeight:4096}),ProjectRestoreError);
+  const oversized=createDocumentFromImage({naturalWidth:4096,naturalHeight:4096},{canvasFactory:compositeCanvasFactory});
+  assert.equal(oversized.document.width,4000);
+  assert.equal(oversized.document.height,4000);
+  assert.ok(oversized.document.width*oversized.document.height<=16_000_000);
 });
