@@ -49,7 +49,8 @@ export class LayerManager {
     history,
     canvasFactory,
     idFactory = defaultIdFactory,
-    onChange = () => {}
+    onChange = () => {},
+    onPreview = null
   } = {}) {
     if (typeof getDocument !== 'function' || typeof getRasterSurfaces !== 'function') {
       throw new TypeError('LayerManager requires document and raster surface providers.');
@@ -67,7 +68,7 @@ export class LayerManager {
     this.canvasFactory = canvasFactory;
     this.idFactory = idFactory;
     this.onChange = onChange;
-    this.onPreview = arguments[0]?.onPreview ?? onChange;
+    this.onPreview = typeof onPreview === 'function' ? onPreview : onChange;
     this.opacityEdit = null;
   }
 
