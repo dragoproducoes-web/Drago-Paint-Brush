@@ -43,10 +43,10 @@
 - Selected visible layer handles take precedence; otherwise hit-test visible text layers from top to bottom. Return handle:'move' for an object-body hit. Keep locked-state handling in the caller, so locked objects can still be selected.
 - Main canvas pointer lifecycle continues to own Pointer Capture, transformTextLayer, history commands and rendering.
 
-- [ ] Step 1: Write failing unit tests for selected resize/rotation handle priority, moving an object's body, topmost overlapping object selection, hidden-layer exclusion, locked object selection, and misses.
-- [ ] Step 2: Run node --test tests/text-interaction.test.js.
+- [x] Step 1: Write failing unit tests for selected resize/rotation handle priority, moving an object's body, topmost overlapping object selection, hidden-layer exclusion, locked object selection, and misses.
+- [x] Step 2: Run node --test tests/text-interaction.test.js.
   - Expected: FAIL because src/text-interaction.js does not exist.
-- [ ] Step 3: Implement resolveTextInteraction using getTextHandleAtPoint and hitTestTextLayer; do not duplicate geometry algorithms.
+- [x] Step 3: Implement resolveTextInteraction using getTextHandleAtPoint and hitTestTextLayer; do not duplicate geometry algorithms.
 - [ ] Step 4: Integrate into main.js:
   - Remove automatic textPanel.beginEdit() when activating the Text tool.
   - Keep the text-content textarea and Apply/Cancel buttons hidden while an object is merely selected; show them only when TextPanel.beginEdit() is called. Keep typography controls visible in object mode.
@@ -57,10 +57,10 @@
   - Keep selection overlay visible for selected text while Text is active and refresh it when switching tools.
   - Add transform cursor feedback on hover for move, resize and rotation handles without changing gesture behavior.
   - Bump the service worker cache version and precache the new text interaction/history modules plus the updated TextPanel.
-- [ ] Step 5: Add interaction-contract regression tests proving tool activation and a single click do not open edit mode, double-click does, and drag/resize pointer movement reaches the existing transform/history path.
-- [ ] Step 6: Run node --test tests/text-interaction.test.js tests/text-geometry.test.js tests/ui-contract.test.js.
+- [x] Step 5: Add interaction-contract regression tests proving tool activation and a single click do not open edit mode, double-click does, and drag/resize pointer movement reaches the existing transform/history path.
+- [x] Step 6: Run node --test tests/text-interaction.test.js tests/text-geometry.test.js tests/ui-contract.test.js.
   - Expected: all targeted tests pass, with move/resize routed to transformTextLayer and only double-click calling beginEdit.
-- [ ] Step 7: Commit the text-object interaction change.
+- [x] Step 7: Commit the text-object interaction change.
 
 ### Task 2: Route global undo/redo before editor focus guards
 
@@ -75,14 +75,14 @@
 - Commit the pending text edit before invoking the shared engine undo/redo callbacks.
 - Call onChange only when an undo/redo action succeeds. Return true for a recognized shortcut so the keydown handler does not also run tool shortcuts.
 
-- [ ] Step 1: Write failing tests using a real DocumentHistory and an editor target to cover pending edit commit + undo, undo of a previous action with no text changes, Ctrl+Y redo, Ctrl+Shift+Z redo, Meta/Cmd modifier support, and unrelated keystrokes.
-- [ ] Step 2: Run node --test tests/history-shortcuts.test.js.
+- [x] Step 1: Write failing tests using a real DocumentHistory and an editor target to cover pending edit commit + undo, undo of a previous action with no text changes, Ctrl+Y redo, Ctrl+Shift+Z redo, Meta/Cmd modifier support, and unrelated keystrokes.
+- [x] Step 2: Run node --test tests/history-shortcuts.test.js.
   - Expected: FAIL because src/history-shortcuts.js does not exist.
-- [ ] Step 3: Implement the small shortcut router; keep actual command execution delegated to engine.undo() / engine.redo().
-- [ ] Step 4: Integrate it at the beginning of the existing window keydown handler, before the input/textarea/contenteditable early return; remove the duplicated inline Ctrl+Z/Ctrl+Y branches.
+- [x] Step 3: Implement the small shortcut router; keep actual command execution delegated to engine.undo() / engine.redo().
+- [x] Step 4: Integrate it at the beginning of the existing window keydown handler, before the input/textarea/contenteditable early return; remove the duplicated inline Ctrl+Z/Ctrl+Y branches.
 - [ ] Step 5: Run node --test tests/history-shortcuts.test.js tests/history.test.js tests/text-panel.test.js tests/engine.test.js.
   - Expected: all targeted tests pass; no action is recorded twice.
-- [ ] Step 6: Commit the global undo/redo change.
+- [x] Step 6: Commit the global undo/redo change.
 
 ### Task 3: Full regression, review and isolated preview
 
@@ -90,11 +90,11 @@
 - Modify: docs/superpowers/specs/2026-12-28-text-object-selection-and-global-undo-design.md only for any verified implementation decisions.
 - Modify: docs/superpowers/plans/2026-12-28-text-object-selection-and-global-undo.md to record completion.
 
-- [ ] Step 1: Run npm test.
+- [x] Step 1: Run npm test.
   - Expected: the complete suite passes with no failures.
-- [ ] Step 2: Run find src tests -type f -name '*.js' -print0 | xargs -0 -n1 node --check.
+- [x] Step 2: Run find src tests -type f -name '*.js' -print0 | xargs -0 -n1 node --check.
   - Expected: all modules pass syntax checks.
-- [ ] Step 3: Review the changed source and tests against the design; verify no application files on main were changed and PR #4 remains unmerged.
-- [ ] Step 4: Enable the isolated preview workflow to deploy on pushes to feat/paint-studio-text-layer-engine, keeping production files checked out from main and the preview files checked out from the feature branch.
+- [x] Step 3: Review the changed source and tests against the design; verify no application files on main were changed and PR #4 remains unmerged.
+- [x] Step 4: Enable the isolated preview workflow to deploy on pushes to feat/paint-studio-text-layer-engine, keeping production files checked out from main and the preview files checked out from the feature branch.
 - [ ] Step 5: Verify the validation and Pages deployment runs, then verify the deployed preview URL and cache/build marker. If available tooling cannot confirm live deployment or browser interaction, state that limitation rather than claiming it.
-- [ ] Step 6: Commit documentation/workflow updates on the feature branch only.
+- [x] Step 6: Commit documentation/workflow updates on the feature branch only.
