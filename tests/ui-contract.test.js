@@ -53,9 +53,10 @@ test('the app page owns vertical navigation instead of trapping it inside the in
   assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow-x:\s*auto/s);
 });
 
-test('canvas work area keeps a usable minimum height inside the naturally growing app', () => {
+test('canvas work area remains a viewport-height editor instead of growing with its content', () => {
   assert.match(styles, /\.app-shell\s*\{[^}]*minmax\(calc\(100dvh\s*-\s*68px\),auto\)/s);
-  assert.match(styles, /\.canvas-area\s*\{[^}]*min-height:\s*620px/s);
+  assert.match(styles, /\.canvas-area\s*\{[^}]*height:\s*calc\(100dvh\s*-\s*68px\)/s);
+  assert.match(styles, /\.canvas-area\s*\{[^}]*min-height:\s*0/s);
   assert.match(styles, /\.canvas-area\s*\{[^}]*grid-template-rows:\s*65px\s+minmax\(0,1fr\)\s+35px/s);
 });
 
