@@ -106,3 +106,43 @@ test('unmodified trackpad wheel gestures explicitly move the canvas while modifi
 test('a resized canvas viewport recalculates the stage even when the user controls zoom manually', () => {
   assert.match(main, /new ResizeObserver\(\(\)=>\{if\(state\.autoFit\)fitToViewport\(\);else syncCanvasDisplay\(\);\}\)/);
 });
+
+
+test('Text tool is reachable from the left rail and uses the T shortcut', () => {
+  assert.match(markup, /data-tool="text"/);
+  assert.match(main, /const tools=\{[^}]*t:'text'/);
+  assert.match(main, /toolLabels\s*=\s*\{[^}]*text:'Texto'/);
+});
+
+test('editable text uses the document layer model and the shared chronological history', () => {
+  assert.match(main, /import \{ createDocument, createRasterLayer, createTextLayer, findLayer \} from '\.\/document\.js'/);
+  assert.match(main, /import \{ DocumentHistory \} from '\.\/history\.js'/);
+  assert.match(main, /import \{ createDocumentRasterSurfaces \} from '\.\/raster\.js'/);
+  assert.match(main, /import \{ composeDocument \} from '\.\/compositor\.js'/);
+  assert.match(main, /import \{ drawTextLayer \} from '\.\/text\.js'/);
+  assert.match(main, /import \{ getTextHandleAtPoint, hitTestTextLayer, transformTextLayer \} from '\.\/text-geometry\.js'/);
+  assert.match(main, /new DrawingEngine\(\{\s*getActiveRasterLayer:/);
+});
+
+test('text selection and transform handles stay on an export-excluded overlay', () => {
+  assert.match(markup, /id="selection-overlay"/);
+  assert.match(styles, /#selection-overlay[^}]*pointer-events:\s*none/s);
+  assert.match(main, /renderSelectionOverlay\(/);
+  assert.match(main, /transformTextLayer\(/);
+  assert.match(main, /getTextHandleAtPoint\(/);
+  assert.match(main, /drago:text-edit-request/);
+});
+
+test('new text creation and object transforms each commit a single undoable history command', () => {
+  assert.match(main, /label:\s*['"]Criar texto['"]/);
+  assert.match(main, /label:\s*['"]Transformar texto['"]/);
+  assert.match(main, /documentHistory\.push\(/);
+  assert.match(main, /state\.textCreation/);
+  assert.match(main, /state\.textTransform/);
+});
+
+test('raster painting and text edits render through one document compositor', () => {
+  assert.match(main, /function renderDocument\(/);
+  assert.match(main, /composeDocument\(documentModel, rasterSurfaces, displayContext, drawTextLayer\)/);
+  assert.match(main, /onDocumentDirty:\s*\(\)\s*=>\s*renderDocument\(\)/);
+});
