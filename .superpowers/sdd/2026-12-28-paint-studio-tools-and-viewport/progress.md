@@ -11,3 +11,10 @@ Task 4: complete (Service Worker cache v2 commit 8890813; docs README commits 06
 Final verification: GitHub Actions run 52312698792 passed — 29/29 tests, zero failures; all JS syntax checks passed. Same complete suite passed previously in run 52312466871.
 Final review: compared main with feature branch (17 commits, 13 changed files) and inspected the relevant code, UI markup, styles, tests, documentation and cache configuration. No browser visual or physical stylus verification is available in this session.
 Ruling: Keep branch unmerged and Pages unchanged until the user explicitly authorizes integration/deployment — this milestone is ready for review, but remote CI cannot replace the user's live UI test.
+
+
+## Follow-up — viewport scroll regression (2026-12-28)
+
+User retested the published preview and confirmed that the scrollbar still did not work. Root-cause hypothesis: the desktop app shell used only `min-height:100vh` rather than a definite height. The auto-sized grid could therefore expand its 1fr row with the canvas stage, leaving no bounded internal overflow region; `body{overflow:hidden}` then clipped the excess. Added regression contracts for definite desktop viewport height, a 100%-height workbench, and mobile auto-height behavior. Updated CSS to constrain desktop `.app-shell` to `100vh/100dvh`, give `.workbench` `height:100%`, keep `.canvas-area` shrinkable, and explicitly restore document scrolling in the mobile media query.
+
+Verification status: source read-back confirms the new desktop and mobile declarations are present. The connector session exposed no runnable local repository shell and no new GitHub Actions run/status for the latest commit, so the new tests have not yet been executed here. Browser interaction/visual verification remains pending; do not mark this follow-up complete until the test suite and live scrollbar behavior are verified.
