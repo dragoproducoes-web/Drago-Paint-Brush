@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [markup, styles, main, serviceWorker, layerPanelSource] = await Promise.all([
+const [markup, styles, main, serviceWorker, layerPanelSource, textInteractionSource] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../styles.css', import.meta.url), 'utf8'),
   readFile(new URL('../src/main.js', import.meta.url), 'utf8'),
   readFile(new URL('../sw.js', import.meta.url), 'utf8'),
-  readFile(new URL('../src/layer-panel.js', import.meta.url), 'utf8')
+  readFile(new URL('../src/layer-panel.js', import.meta.url), 'utf8'),
+  readFile(new URL('../src/text-interaction.js', import.meta.url), 'utf8')
 ]);
 
 test('active color well has a visible sample surface connected to selected color state', () => {
@@ -79,7 +80,7 @@ test('canvas viewport explicitly preserves vertical and horizontal scrolling', (
 });
 
 test('scrolling layout changes invalidate the previous offline cache', () => {
-  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v7['"]/);
+  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v8['"]/);
 });
 
 test('desktop canvas viewport stays bounded by the browser window while the inspector can extend the page', () => {
@@ -130,7 +131,8 @@ test('text selection and transform handles stay on an export-excluded overlay', 
   assert.match(styles, /#selection-overlay[^}]*pointer-events:\s*none/s);
   assert.match(main, /renderSelectionOverlay\(/);
   assert.match(main, /transformTextLayer\(/);
-  assert.match(main, /getTextHandleAtPoint\(/);
+  assert.match(main, /resolveTextInteraction\(/);
+  assert.match(textInteractionSource, /getTextHandleAtPoint\(/);
   assert.match(main, /drago:text-edit-request/);
 });
 
@@ -247,8 +249,8 @@ test('editable text opacity is not multiplied twice by both the compositor and t
 test('offline app shell caches every module imported by the layered editor', () => {
   for (const path of [
     'src/document.js','src/raster.js','src/compositor.js','src/history.js',
-    'src/text.js','src/text-geometry.js','src/text-panel.js','src/layer-manager.js',
-    'src/layer-panel.js','src/project-io.js'
+    'src/text.js','src/text-geometry.js','src/text-interaction.js','src/text-panel.js',
+    'src/history-shortcuts.js','src/layer-manager.js','src/layer-panel.js','src/project-io.js'
   ]) {
     assert.ok(serviceWorker.includes(path), 'Missing offline cache entry: ' + path);
   }
@@ -286,19 +288,13 @@ test('text controls are placed immediately after the layer manager and before br
 });
 
 
-test('switching away from Text commits the active edit and hides its selection frame', () => {
+test('switching tools commits pending text editing and selection handles stay contextual', () => {
   const toolSwitch = main.slice(main.indexOf('function setTool('), main.indexOf('function setColor('));
   assert.match(toolSwitch, /if \(state\.tool !== tool\) textPanel\?\.commit\(\)/);
   assert.match(toolSwitch, /renderSelectionOverlay\(\)/);
-  assert.match(toolSwitch, /if \(tool === 'text'\)[\s\S]*?textPanel\?\.beginEdit\(\)/);
+  assert.doesNotMatch(toolSwitch, /textPanel\?\.beginEdit\(\)/);
   const overlay = main.slice(main.indexOf('function renderSelectionOverlay('), main.indexOf('function renderDocument('));
   assert.match(overlay, /if \(state\.tool !== 'text'\) return/);
-});
-
-test('single-clicking an existing text object with Text active reopens its editor', () => {
-  const finish = main.slice(main.indexOf('function finishTextInteraction('), main.indexOf('function finishPointer('));
-  assert.match(finish, /!cancel && !transform\.moved && transform\.handle === 'move' && state\.tool === 'text'/);
-  assert.match(finish, /textPanel\?\.beginEdit\(\)/);
 });
 
 
