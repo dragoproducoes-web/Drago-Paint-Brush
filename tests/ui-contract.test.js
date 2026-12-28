@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [markup, styles, main] = await Promise.all([
+const [markup, styles, main, serviceWorker] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../styles.css', import.meta.url), 'utf8'),
-  readFile(new URL('../src/main.js', import.meta.url), 'utf8')
+  readFile(new URL('../src/main.js', import.meta.url), 'utf8'),
+  readFile(new URL('../sw.js', import.meta.url), 'utf8')
 ]);
 
 test('active color well has a visible sample surface connected to selected color state', () => {
@@ -73,4 +74,8 @@ test('canvas viewport explicitly preserves vertical and horizontal scrolling', (
   const stage = styles.match(/\.stage-inner\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.match(stage, /align-items:\s*safe center/);
   assert.match(stage, /justify-content:\s*safe center/);
+});
+
+test('scrolling layout changes invalidate the previous offline cache', () => {
+  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v3['"]/);
 });
