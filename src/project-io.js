@@ -218,10 +218,9 @@ export async function hydrateProject(projectRecord, { decodeBlob, canvasFactory 
   if (!projectRecord || projectRecord.id !== 'autosave' || projectRecord.schemaVersion !== SCHEMA_VERSION) {
     throw new ProjectRestoreError('A versão do arquivo de projeto não é suportada.');
   }
-  if (typeof decodeBlob !== 'function') throw new TypeError('A project image decoder is required.');
-
   const document = cloneDocumentDescriptor(projectRecord.document);
   validateRasterBlobs(document, projectRecord.rasterBlobs);
+  if (typeof decodeBlob !== 'function') throw new TypeError('A project image decoder is required.');
   const rasterSurfaces = createDocumentRasterSurfaces(document, canvasFactory);
 
   for (const layer of document.layers) {
