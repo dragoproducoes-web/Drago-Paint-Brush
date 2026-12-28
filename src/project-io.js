@@ -301,6 +301,13 @@ export function createCompositeCanvas(
   canvas.height = document.height;
   const context = canvas.getContext('2d');
   if (!context) throw new ProjectRestoreError('Não foi possível criar a tela de composição.');
+  for (const layer of document.layers) {
+    if (layer.type !== 'raster') continue;
+    const surface = rasterSurfaces.get(layer.id);
+    if (!surface?.canvas || surface.canvas.width !== document.width || surface.canvas.height !== document.height) {
+      throw new ProjectRestoreError('A superfície raster da camada "' + layer.name + '" não está disponível para exportação.');
+    }
+  }
   composeDocument(document, rasterSurfaces, context, (layer, targetContext) =>
     drawTextLayer(targetContext, layer, {applyOpacity:false})
   );
