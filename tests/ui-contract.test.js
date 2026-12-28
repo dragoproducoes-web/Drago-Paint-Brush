@@ -122,7 +122,8 @@ test('editable text uses the document layer model and the shared chronological h
   assert.match(main, /import \{ createDocumentRasterSurfaces \} from '\.\/raster\.js'/);
   assert.match(main, /import \{ composeDocument \} from '\.\/compositor\.js'/);
   assert.match(main, /import \{ drawTextLayer \} from '\.\/text\.js'/);
-  assert.match(main, /import \{ getTextHandleAtPoint, hitTestTextLayer, transformTextLayer \} from '\.\/text-geometry\.js'/);
+  assert.match(main, /import \{ hitTestTextLayer, transformTextLayer \} from '\.\/text-geometry\.js'/);
+  assert.match(main, /import \{ resolveTextInteraction \} from '\.\/text-interaction\.js'/);
   assert.match(main, /new DrawingEngine\(\{\s*getActiveRasterLayer:/);
 });
 
@@ -254,7 +255,7 @@ test('offline app shell caches every module imported by the layered editor', () 
   ]) {
     assert.ok(serviceWorker.includes(path), 'Missing offline cache entry: ' + path);
   }
-  assert.match(serviceWorker, /drago-paint-studio-v7/);
+  assert.match(serviceWorker, /drago-paint-studio-v8/);
 });
 
 test('native document workflow no longer exposes the flattened-canvas engine bridge', () => {
