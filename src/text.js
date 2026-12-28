@@ -193,7 +193,7 @@ function drawManuallySpacedLine(context, line, x, y, letterSpacing) {
   }
 }
 
-export function drawTextLayer(context, textLayer) {
+export function drawTextLayer(context, textLayer, {applyOpacity = true} = {}) {
   if (!context || typeof context.save !== 'function' || typeof context.fillText !== 'function') {
     throw new TypeError('A Canvas 2D context is required to render text.');
   }
@@ -205,7 +205,7 @@ export function drawTextLayer(context, textLayer) {
   try {
     context.translate(layer.x + layer.width / 2, layer.y + layer.height / 2);
     context.rotate(layer.rotation);
-    context.globalAlpha = layer.opacity;
+    if (applyOpacity) context.globalAlpha = layer.opacity;
     context.fillStyle = layer.color;
     context.font = fontString(layer);
     context.textBaseline = 'top';
