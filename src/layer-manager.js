@@ -67,6 +67,8 @@ export class LayerManager {
     this.canvasFactory = canvasFactory;
     this.idFactory = idFactory;
     this.onChange = onChange;
+    this.onPreview = arguments[0]?.onPreview ?? onChange;
+    this.opacityEdit = null;
   }
 
   snapshot() {
@@ -92,14 +94,19 @@ export class LayerManager {
   }
 
   commitMutation(label, mutate) {
+    if (this.opacityEdit) this.commitOpacityEdit();
     const before = this.snapshot();
     let result = false;
     try {
       result = mutate();
     } catch {
+      this.restore(before);
       return false;
     }
-    if (!result) return false;
+    if (!result) {
+      this.restore(before);
+      return false;
+    }
 
     const after = this.snapshot();
     const byteSize = layerStateBytes(before) + layerStateBytes(after)
@@ -162,6 +169,7 @@ export class LayerManager {
   }
 
   selectLayer(layerId) {
+    if (this.opacityEdit) this.commitOpacityEdit();
     const document = this.getDocument();
     const layer = findLayer(document, layerId);
     if (!layer) return false;
@@ -279,14 +287,61 @@ export class LayerManager {
     return layer ? this.setLocked(layerId, !layer.locked) : false;
   }
 
+  beginOpacityEdit(layerId) {
+    if (this.opacityEdit?.layerId === layerId) return true;
+    if (this.opacityEdit) this.commitOpacityEdit();
+    const layer = findLayer(this.getDocument(), layerId);
+    if (!layer) return false;
+    this.opacityEdit = {layerId,before:this.snapshot()};
+    return true;
+  }
+
+  previewOpacity(layerId, opacity) {
+    if (!Number.isFinite(opacity)) return false;
+    if (!this.beginOpacityEdit(layerId)) return false;
+    const value = Math.min(1, Math.max(0, opacity));
+    const changed = updateLayer(this.getDocument(), layerId, { opacity:value });
+    if (changed) this.onPreview();
+    return changed;
+  }
+
+  commitOpacityEdit(layerId = this.opacityEdit?.layerId) {
+    const session = this.opacityEdit;
+    if (!session || (layerId && session.layerId !== layerId)) return false;
+    this.opacityEdit = null;
+    const after = this.snapshot();
+    if (JSON.stringify(session.before.layers) === JSON.stringify(after.layers)) return false;
+    const byteSize = layerStateBytes(session.before) + layerStateBytes(after);
+    const accepted = this.history.push({
+      label:'Alterar opacidade da camada',
+      byteSize,
+      undo:() => this.restore(session.before),
+      redo:() => this.restore(after)
+    });
+    if (!accepted) {
+      this.restore(session.before);
+      return false;
+    }
+    this.onChange();
+    return true;
+  }
+
+  cancelOpacityEdit() {
+    if (!this.opacityEdit) return false;
+    const session = this.opacityEdit;
+    this.opacityEdit = null;
+    this.restore(session.before);
+    return true;
+  }
+
   setOpacity(layerId, opacity) {
     if (!Number.isFinite(opacity)) return false;
     const value = Math.min(1, Math.max(0, opacity));
     const layer = findLayer(this.getDocument(), layerId);
     if (!layer || Math.abs(layer.opacity - value) < 0.005) return false;
-    return this.commitMutation('Alterar opacidade da camada', () =>
-      updateLayer(this.getDocument(), layerId, { opacity:value })
-    );
+    if (!this.beginOpacityEdit(layerId)) return false;
+    if (!this.previewOpacity(layerId, value)) return false;
+    return this.commitOpacityEdit(layerId);
   }
 
   delete(layerId) {
