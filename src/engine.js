@@ -1,7 +1,5 @@
-import { DEFAULT_BRUSH, interpolateSegment, normalizeBrushSettings, normalizeDocumentSize } from './core.js';
+import { DEFAULT_BRUSH, interpolateSegment, normalizeBrushSettings } from './core.js';
 import { DocumentHistory } from './history.js';
-
-const PAPER = '#ffffff';
 
 function isValidPoint(point) {
   return point && Number.isFinite(point.x) && Number.isFinite(point.y);
@@ -14,43 +12,7 @@ function getSnapshotByteSize(snapshot) {
 }
 
 export class DrawingEngine {
-  constructor(configuration, options = {}) {
-    this.legacyCanvasMode = Boolean(configuration && typeof configuration.getContext === 'function');
-    this.canvas = null;
-    this.context = null;
-    this.getActiveRasterLayer = null;
-    this.onDocumentDirty = typeof options.onDocumentDirty === 'function' ? options.onDocumentDirty : () => {};
-
-    if (this.legacyCanvasMode) {
-      const canvas = configuration;
-      const context = canvas.getContext('2d', { willReadFrequently: true });
-      if (!context) throw new Error('Canvas 2D context is unavailable.');
-      this.canvas = canvas;
-      this.context = context;
-      this.getActiveRasterLayer = () => ({
-        id: 'legacy-canvas-layer',
-        canvas: this.canvas,
-        context: this.context,
-        locked: false
-      });
-      this.previewCanvas = options.previewCanvas ?? null;
-      this.history = options.history ?? new DocumentHistory({ maxBytes: 128 * 1024 * 1024 });
-      this.brush = normalizeBrushSettings(DEFAULT_BRUSH);
-      this.isDrawing = false;
-      this.lastPoint = null;
-      this.rawLastPoint = null;
-      this.lineState = null;
-      this.gestureLayer = null;
-      this.gestureBefore = null;
-      this.previewContext = this.previewCanvas?.getContext?.('2d') ?? null;
-      if (this.previewCanvas) {
-        this.previewCanvas.width = canvas.width;
-        this.previewCanvas.height = canvas.height;
-      }
-      this.paintPaper();
-      return;
-    }
-
+  constructor(configuration) {
     if (!configuration || typeof configuration.getActiveRasterLayer !== 'function') {
       throw new TypeError('DrawingEngine requires getActiveRasterLayer().');
     }
@@ -73,13 +35,9 @@ export class DrawingEngine {
     this.lineState = null;
     this.gestureLayer = null;
     this.gestureBefore = null;
-    const active = this.resolveActiveRasterLayer();
-    this.canvas = active?.canvas ?? null;
-    this.context = active?.context ?? null;
-    if (this.previewCanvas && this.canvas) {
-      this.previewCanvas.width = this.canvas.width;
-      this.previewCanvas.height = this.canvas.height;
-    }
+    this.canvas = null;
+    this.context = null;
+    this.syncActiveRasterLayer();
   }
 
   resolveActiveRasterLayer() {
@@ -92,8 +50,20 @@ export class DrawingEngine {
     return layer;
   }
 
-  captureGestureLayer() {
+  syncActiveRasterLayer() {
     const layer = this.resolveActiveRasterLayer();
+    this.canvas = layer?.canvas ?? null;
+    this.context = layer?.context ?? null;
+    if (this.previewCanvas && layer) {
+      if (this.previewCanvas.width !== layer.canvas.width) this.previewCanvas.width = layer.canvas.width;
+      if (this.previewCanvas.height !== layer.canvas.height) this.previewCanvas.height = layer.canvas.height;
+      this.previewContext = this.previewCanvas.getContext?.('2d') ?? null;
+    }
+    return layer;
+  }
+
+  captureGestureLayer() {
+    const layer = this.syncActiveRasterLayer();
     if (!layer) return false;
     const width = layer.canvas.width;
     const height = layer.canvas.height;
@@ -277,44 +247,10 @@ export class DrawingEngine {
     return true;
   }
 
-  setDocumentSize(width, height) {
-    if (!this.legacyCanvasMode) throw new Error('Document dimensions are owned by the document model.');
-    const dimensions = normalizeDocumentSize(width, height);
-    this.canvas.width = dimensions.width;
-    this.canvas.height = dimensions.height;
-    if (this.previewCanvas) {
-      this.previewCanvas.width = dimensions.width;
-      this.previewCanvas.height = dimensions.height;
-    }
-    this.paintPaper();
-    this.history = new DocumentHistory({ maxBytes: 128 * 1024 * 1024 });
-    return dimensions;
-  }
-
-  drawImage(image) {
-    if (!this.legacyCanvasMode) throw new Error('Image import is owned by the document model.');
-    const sourceWidth = image?.naturalWidth || image?.videoWidth || image?.width;
-    const sourceHeight = image?.naturalHeight || image?.videoHeight || image?.height;
-    const dimensions = this.setDocumentSize(sourceWidth, sourceHeight);
-    this.context.drawImage(image, 0, 0, dimensions.width, dimensions.height);
-    this.onDocumentDirty('commit');
-    return dimensions;
-  }
-
   snapshot() {
     const layer = this.resolveActiveRasterLayer();
     if (!layer) return null;
     return layer.context.getImageData(0, 0, layer.canvas.width, layer.canvas.height);
-  }
-
-  paintPaper() {
-    if (!this.legacyCanvasMode || !this.context) return;
-    this.context.save?.();
-    this.context.globalCompositeOperation = 'source-over';
-    this.context.globalAlpha = 1;
-    this.context.fillStyle = PAPER;
-    this.context.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    this.context.restore?.();
   }
 
   configureContext(pressure = 1, context = this.gestureLayer?.context ?? this.context) {
