@@ -2,7 +2,7 @@ import { DrawingEngine } from './engine.js';
 import { sanitizeFilename, normalizeDocumentSize } from './core.js';
 import { clampZoom, pointerToCanvasPoint, zoomScrollOffset, canvasStageSize, scrollViewportByWheel } from './viewport.js';
 import { ProjectStore } from './storage.js';
-import { serializeProject, migrateLegacyAutosave, hydrateProject } from './project-io.js';
+import { serializeProject, migrateLegacyAutosave, hydrateProject, createDocumentFromImage, exportProjectPNG } from './project-io.js';
 import { createDocument, createRasterLayer, createTextLayer, findLayer, updateLayer } from './document.js';
 import { createDocumentRasterSurfaces } from './raster.js';
 import { DocumentHistory } from './history.js';
@@ -105,7 +105,7 @@ function renderSelectionOverlay() {
 }
 
 function renderDocument() {
-  composeDocument(documentModel, rasterSurfaces, displayContext, drawTextLayer);
+  composeDocument(documentModel, rasterSurfaces, displayContext, (layer, context) => drawTextLayer(context, layer, {applyOpacity:false}));
   renderSelectionOverlay();
 }
 
@@ -701,22 +701,9 @@ function loadImage(file) {
 
 function importImageAsDocument(image, name) {
   textPanel?.commit();
-  const sourceWidth = image?.naturalWidth || image?.videoWidth || image?.width;
-  const sourceHeight = image?.naturalHeight || image?.videoHeight || image?.height;
-  const dimensions = normalizeDocumentSize(sourceWidth, sourceHeight);
-  const nextDocument = createDocument({
-    width:dimensions.width, height:dimensions.height,
-    name:typeof name === 'string' && name.trim() ? name.trim() : 'Imagem importada'
-  });
-  const baseLayer = nextDocument.layers[0];
-  baseLayer.name = 'Imagem';
-  baseLayer.role = 'image';
-  delete baseLayer.backgroundColor;
-  baseLayer.locked = true;
-  const surfaces = createDocumentRasterSurfaces(nextDocument);
-  surfaces.get(baseLayer.id).context.drawImage(image, 0, 0, dimensions.width, dimensions.height);
-  replaceDocument(nextDocument, surfaces);
-  return dimensions;
+  const imported = createDocumentFromImage(image, {name});
+  replaceDocument(imported.document, imported.rasterSurfaces);
+  return {width:imported.document.width,height:imported.document.height};
 }
 
 async function restoreAutosave() {
@@ -762,16 +749,18 @@ $('#image-input').addEventListener('change', async event => {
   finally { event.target.value=''; }
 });
 
-$('#export-button').addEventListener('click', () => {
+$('#export-button').addEventListener('click', async () => {
   textPanel?.commit();
-  renderDocument();
-  canvas.toBlob(blob => {
-    if (!blob) { setStatus('Falha ao preparar o PNG'); return; }
+  layerManager?.commitOpacityEdit();
+  try {
+    const blob = await exportProjectPNG(documentModel, rasterSurfaces);
     const url = URL.createObjectURL(blob), link = document.createElement('a');
     link.href=url; link.download=`${sanitizeFilename(state.projectName)}.png`; link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setStatus('PNG exportado');
-  },'image/png');
+    setStatus('PNG exportado em resolução original');
+  } catch (error) {
+    setStatus(error?.message || 'Falha ao preparar o PNG');
+  }
 });
 
 $('#zoom-in').addEventListener('click',()=>setZoom(state.zoom*1.2));
