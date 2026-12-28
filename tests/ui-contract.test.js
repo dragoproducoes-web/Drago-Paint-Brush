@@ -44,8 +44,8 @@ test('mobile layout restores document scrolling instead of forcing the desktop v
 });
 
 test('desktop page owns vertical overflow while the canvas owns document overflow', () => {
-  assert.match(styles, /html\s*\{[^}]*overflow-y:\s*auto/s);
-  assert.match(styles, /body\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /html\s*\{[^}]*overflow-y:\s*scroll/s);
+  assert.match(styles, /body\s*\{[^}]*overflow:\s*visible/s);
   assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow-y:\s*scroll/s);
   assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow-x:\s*auto/s);
 });
