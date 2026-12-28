@@ -150,14 +150,14 @@ export class DrawingEngine {
     const styles = {
       brush: { width: 1, alpha: 1, composite: 'source-over', cap: 'round' },
       pencil: { width: 0.48, alpha: 0.76, composite: 'source-over', cap: 'round' },
-      marker: { width: 1.18, alpha: 0.58, composite: 'multiply', cap: 'square' },
+      marker: { width: 1.18, alpha: 0.58, composite: 'multiply', cap: 'round' },
       charcoal: { width: 0.86, alpha: 0.48, composite: 'multiply', cap: 'round' },
-      eraser: { width: 1.25, alpha: 1, composite: 'destination-out', cap: 'round' }
+      eraser: { width: 1.25, alpha: 1, composite: 'source-over', cap: 'round' }
     };
     const style = styles[tool] || styles.brush;
     this.context.lineWidth = Math.max(0.5, this.brush.size * style.width * pressureFactor);
     this.context.globalAlpha = this.brush.opacity * style.alpha;
-    this.context.strokeStyle = this.brush.color;
+    this.context.strokeStyle = tool === 'eraser' ? PAPER : this.brush.color;
     this.context.globalCompositeOperation = style.composite;
     this.context.lineCap = style.cap;
     this.context.lineJoin = 'round';
