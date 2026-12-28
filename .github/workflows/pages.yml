@@ -1,4 +1,5 @@
 name: Deploy Drago Paint Studio to GitHub Pages
+# Rebuild the isolated /preview/ app from the latest tested feature branch.
 
 on:
   push:
