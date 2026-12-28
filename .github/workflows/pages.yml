@@ -1,5 +1,5 @@
 name: Deploy Drago Paint Studio to GitHub Pages
-# Rebuild /preview/ from the tested feature branch: single tool rail, contextual text inspector, editable text workflow, and service worker cache v7 (2026-12-28).
+# Rebuild /preview/ from the verified feature branch: single tool rail, contextual text inspector, text creation/editing sync, and service worker cache v7 (2026-12-28).
 
 on:
   push:
