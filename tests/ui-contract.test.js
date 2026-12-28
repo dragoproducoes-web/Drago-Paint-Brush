@@ -144,7 +144,7 @@ test('new text creation and object transforms each commit a single undoable hist
 
 test('raster painting and text edits render through one document compositor', () => {
   assert.match(main, /function renderDocument\(/);
-  assert.match(main, /composeDocument\(documentModel, rasterSurfaces, displayContext, drawTextLayer\)/);
+  assert.match(main, /composeDocument\(documentModel, rasterSurfaces, displayContext, \(layer, context\) => drawTextLayer\(context, layer, \{applyOpacity:false\}\)\)/);
   assert.match(main, /onDocumentDirty:\s*\(\)\s*=>\s*renderDocument\(\)/);
 });
 
@@ -207,7 +207,7 @@ test('layer commands share document history and keep raster canvas surfaces undo
 
 
 test('autosave stores a schema-v2 document with independent raster layer blobs instead of a flattened canvas', () => {
-  assert.match(main, /import \{ serializeProject, migrateLegacyAutosave, hydrateProject \} from '\.\/project-io\.js'/);
+  assert.ok(main.includes("import { serializeProject, migrateLegacyAutosave, hydrateProject, createDocumentFromImage, exportProjectPNG } from './project-io.js'"));
   assert.match(main, /serializeProject\(documentModel, rasterSurfaces\)/);
   const save = main.slice(main.indexOf('async function saveNow'), main.indexOf('function scheduleAutosave'));
   assert.doesNotMatch(save, /canvas\.toBlob/);
@@ -231,7 +231,7 @@ test('project replacement commits any active opacity drag before resetting the s
 
 test('PNG export composes all visible document layers at native resolution without editor overlays', () => {
   assert.match(main, /exportProjectPNG\(documentModel, rasterSurfaces\)/);
-  assert.match(main, /import \{ serializeProject, migrateLegacyAutosave, hydrateProject, createDocumentFromImage, exportProjectPNG \} from '\.\/project-io\.js'/);
+  assert.ok(main.includes("import { serializeProject, migrateLegacyAutosave, hydrateProject, createDocumentFromImage, exportProjectPNG } from './project-io.js'"));
   const exportHandler = main.slice(main.indexOf("$('#export-button')"), main.indexOf("$('#zoom-in')"));
   assert.match(exportHandler, /await exportProjectPNG\(documentModel, rasterSurfaces\)/);
   assert.doesNotMatch(exportHandler, /canvas\.toBlob/);
