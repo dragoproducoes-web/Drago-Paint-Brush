@@ -71,6 +71,24 @@
           <label class="range-control" for="brush-stabilization"><span class="range-label"><span>Estabilização</span><output id="brush-stabilization-value" for="brush-stabilization">18%</output></span><input id="brush-stabilization" type="range" min="0" max="100" value="18"></label>
           <label class="toggle-row" for="pressure-toggle"><span class="toggle-copy"><strong>Pressão da caneta</strong><small>Usar pressão quando disponível</small></span><span class="toggle-switch"><input id="pressure-toggle" type="checkbox" checked><span></span></span></label>
         </section>
+                <section class="inspector-section text-section" id="text-inspector" hidden aria-label="Propriedades do texto">
+          <div class="section-heading"><span>TIPOGRAFIA</span><span class="section-note">OBJETO EDITÁVEL</span></div>
+          <div class="text-editor-fields">
+            <label class="text-control text-control-wide" for="text-content"><span>Conteúdo</span><textarea id="text-content" rows="4" maxlength="100000" placeholder="Digite seu texto"></textarea></label>
+            <label class="text-control text-control-wide" for="text-font-family"><span>Família tipográfica</span><input id="text-font-family" type="text" list="text-font-families" value="Arial, sans-serif" autocomplete="off"><datalist id="text-font-families"><option value="Arial, sans-serif"></option><option value="Helvetica, sans-serif"></option><option value="Georgia, serif"></option><option value="Times New Roman, serif"></option><option value="Verdana, sans-serif"></option><option value="Trebuchet MS, sans-serif"></option><option value="Courier New, monospace"></option><option value="ui-monospace, monospace"></option><option value="system-ui, sans-serif"></option></datalist></label>
+            <div class="text-properties-grid">
+              <label class="text-control" for="text-font-size"><span>Tamanho (px)</span><input id="text-font-size" type="number" min="1" max="2048" step="1" value="48"></label>
+              <label class="text-control" for="text-font-weight"><span>Peso</span><select id="text-font-weight"><option value="300">Leve</option><option value="400">Regular</option><option value="500">Médio</option><option value="600">Seminegrito</option><option value="700">Negrito</option><option value="800">Extra negrito</option><option value="900">Preto</option></select></label>
+              <label class="text-control" for="text-color"><span>Preenchimento</span><input id="text-color" type="color" value="#20242c"></label>
+              <label class="text-control" for="text-align"><span>Alinhamento</span><select id="text-align"><option value="left">À esquerda</option><option value="center">Centralizado</option><option value="right">À direita</option></select></label>
+              <label class="text-control" for="text-line-height"><span>Entrelinha</span><input id="text-line-height" type="number" min="0.5" max="4" step="0.1" value="1.2"></label>
+              <label class="text-control" for="text-letter-spacing"><span>Espaçamento (px)</span><input id="text-letter-spacing" type="number" min="-50" max="200" step="0.5" value="0"></label>
+            </div>
+            <label class="text-italic-row" for="text-italic"><input id="text-italic" type="checkbox"><span>Itálico</span></label>
+            <div class="text-edit-actions"><button class="text-action-cancel" id="text-cancel" type="button">Cancelar</button><button class="text-action-apply" id="text-commit" type="button">Aplicar edição</button></div>
+            <small class="text-editor-note">As alterações são pré-visualizadas na tela. Ctrl+Z continua reservado ao histórico quando o foco estiver fora destes campos.</small>
+          </div>
+        </section>
         <section class="inspector-section color-section"><div class="section-heading"><span>COR ATIVA</span><span class="section-note">HEX</span></div>
           <div class="color-editor"><label class="color-well" for="color-picker"><input id="color-picker" type="color" value="#20242c" aria-label="Selecionar cor"><span class="color-well-swatch" aria-hidden="true"></span></label><div class="color-values"><strong id="color-hex">#20242C</strong><small>Cor principal do traço</small></div></div>
           <div class="palette-heading"><span>PALETA RÁPIDA</span><span>8 CORES</span></div>
