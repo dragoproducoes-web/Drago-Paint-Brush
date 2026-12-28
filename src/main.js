@@ -202,6 +202,7 @@ function setTool(tool) {
   if (!toolLabels[tool]) return;
   if (state.tool !== tool) textPanel?.commit();
   state.tool = tool;
+  renderSelectionOverlay();
   if (tool !== 'eyedropper' && tool !== 'line' && tool !== 'text') state.lastPaintTool = tool;
   if (tool !== 'eyedropper' && tool !== 'text') applyBrush();
   $$('.tool-button[data-tool]').forEach(button => button.classList.toggle('is-active', button.dataset.tool === tool));
