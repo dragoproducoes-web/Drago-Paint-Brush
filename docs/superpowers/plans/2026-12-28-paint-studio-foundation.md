@@ -76,6 +76,7 @@
 - DOM contracts: `#drawing-canvas`, `#tool-rail`, `#brush-size`, `#brush-opacity`, `#brush-stabilization`, `#color-picker`, `#undo-button`, `#redo-button`, `#clear-button`, `#new-button`, `#open-button`, `#image-input`, `#export-button`, `#zoom-in`, `#zoom-out`, and `#zoom-value`.
 
 - [ ] **Step 1: Write failing viewport tests** for high-DPI/zoom coordinate mapping, zero-sized bounds and zoom anchoring.
+- [ ] **Step 2: Run `npm test` and verify the new viewport tests fail** because `src/viewport.js` is absent.
 - [ ] **Step 3: Implement the responsive dark studio UI** with working tool selection, brush controls, pointer capture, stabilised strokes, undo/redo, clear/new, open image, PNG export, zoom, and keyboard shortcuts.
 - [ ] **Step 4: Run the complete `npm test` suite and verify viewport and engine tests pass.**
 - [ ] **Step 5: Commit** as `feat: build Drago Paint Studio interface`.
@@ -86,6 +87,7 @@
 - Create: `src/storage.js`
 - Create: `tests/storage.test.js`
 - Create: `.github/workflows/pages.yml`
+- Create: `.github/workflows/validate.yml`
 - Modify: `src/main.js`
 - Modify: `README.md`
 
@@ -96,7 +98,7 @@
 - [ ] **Step 1: Write failing tests** for autosave metadata validation and record shape.
 - [ ] **Step 2: Run `npm test` and verify the storage tests fail** because the module is absent.
 - [ ] **Step 3: Implement IndexedDB storage** with graceful unavailable/quota/error handling, integrate debounced recovery, document keyboard shortcuts and controls, and add a GitHub Pages Actions workflow.
-- [ ] **Step 4: Run the complete `npm test` suite.** Also check that every UI control maps to a real action and that no future feature is labelled as available.
+- [ ] **Step 4: Run the complete `npm test` suite and all JavaScript syntax checks.** Also check that every UI control maps to a real action and that no future feature is labelled as available.
 - [ ] **Step 5: Commit** as `feat: add local recovery and Pages deployment`.
 
 ## Closing checks
