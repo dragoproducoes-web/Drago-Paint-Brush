@@ -334,3 +334,11 @@ test('content editor is hidden in object mode while typography settings remain a
   assert.match(textPanelSource, /root\.dataset\.editing = 'false'/);
   assert.match(markup, /dê duplo clique para editar o conteúdo/);
 });
+
+test('canvas startup does not bind events to the removed legacy brush preset container', () => {
+  assert.doesNotMatch(markup, /id="brush-presets"/);
+  assert.doesNotMatch(main, /\$\('#brush-presets'\)\.addEventListener/);
+  assert.match(main, /\$\('#zoom-in'\)\.addEventListener/);
+  assert.match(main, /\$\('#zoom-out'\)\.addEventListener/);
+  assert.match(main, /viewport\.addEventListener\('wheel'/);
+});
