@@ -89,3 +89,20 @@ test('desktop canvas viewport stays bounded by the browser window while the insp
   assert.match(mobile, /\.canvas-area\{[^}]*height:auto/);
 });
 
+
+test('editor opens at native 100 percent zoom instead of fitting away vertical canvas overflow', () => {
+  assert.match(main, /autoFit:false/);
+  assert.match(main, /state\.zoom=1; state\.autoFit=false; syncCanvasDisplay\(\); restoreAutosave\(\)/);
+  assert.doesNotMatch(main, /requestAnimationFrame\(fitToViewport\)/);
+  assert.match(main, /state\.projectName='Recuperado'; state\.zoom=1; state\.autoFit=false; syncCanvasDisplay\(\); updateHistory\(\)/);
+});
+
+test('unmodified trackpad wheel gestures explicitly move the canvas while modifier gestures zoom', () => {
+  assert.match(main, /scrollViewportByWheel\(viewport,event\.deltaX,event\.deltaY,event\.deltaMode\)/);
+  assert.match(main, /if \(scrollViewportByWheel\(viewport,event\.deltaX,event\.deltaY,event\.deltaMode\)\) event\.preventDefault\(\)/);
+  assert.match(main, /if \(event\.ctrlKey\|\|event\.metaKey\)/);
+});
+
+test('a resized canvas viewport recalculates the stage even when the user controls zoom manually', () => {
+  assert.match(main, /new ResizeObserver\(\(\)=>\{if\(state\.autoFit\)fitToViewport\(\);else syncCanvasDisplay\(\);\}\)/);
+});
