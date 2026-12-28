@@ -310,3 +310,13 @@ test('single-click selection stays in object mode; only double-click enters text
   assert.match(doubleClick, /state\.tool !== 'text'/);
   assert.match(doubleClick, /textPanel\?\.beginEdit\(\)/);
 });
+
+
+test('global undo and redo shortcuts run before the text-input focus guard', () => {
+  const keydown = main.slice(main.indexOf("window.addEventListener('keydown'"), main.indexOf("window.addEventListener('keyup'"));
+  assert.match(main, /import \{ handleHistoryShortcut \} from '\.\/history-shortcuts\.js'/);
+  assert.ok(keydown.indexOf('handleHistoryShortcut(event') < keydown.indexOf('if (editing) return;'));
+  assert.match(keydown, /commitPending:\(\) => textPanel\?\.commit\(\)/);
+  assert.match(keydown, /undo:\(\) => engine\.undo\(\)/);
+  assert.match(keydown, /redo:\(\) => engine\.redo\(\)/);
+});
