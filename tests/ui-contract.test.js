@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [markup, styles, main, serviceWorker, layerPanelSource, textInteractionSource] = await Promise.all([
+const [markup, styles, main, serviceWorker, layerPanelSource, textInteractionSource, textPanelSource] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../styles.css', import.meta.url), 'utf8'),
   readFile(new URL('../src/main.js', import.meta.url), 'utf8'),
   readFile(new URL('../sw.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/layer-panel.js', import.meta.url), 'utf8'),
-  readFile(new URL('../src/text-interaction.js', import.meta.url), 'utf8')
+  readFile(new URL('../src/text-interaction.js', import.meta.url), 'utf8'),
+  readFile(new URL('../src/text-panel.js', import.meta.url), 'utf8')
 ]);
 
 test('active color well has a visible sample surface connected to selected color state', () => {
@@ -327,7 +328,7 @@ test('content editor is hidden in object mode while typography settings remain a
   assert.match(markup, /class="text-control text-control-wide text-content-control" for="text-content"/);
   assert.match(styles, /#text-inspector:not\(\[data-editing="true"\]\) \.text-content-control/);
   assert.match(styles, /#text-inspector:not\(\[data-editing="true"\]\) \.text-edit-actions/);
-  assert.match(main, /root\.dataset\.editing = 'true'/);
-  assert.match(main, /root\.dataset\.editing = 'false'/);
+  assert.match(textPanelSource, /root\.dataset\.editing = 'true'/);
+  assert.match(textPanelSource, /root\.dataset\.editing = 'false'/);
   assert.match(markup, /dê duplo clique para editar o conteúdo/);
 });
