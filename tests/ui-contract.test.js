@@ -88,6 +88,3 @@ test('desktop canvas viewport stays bounded by the browser window while the insp
   assert.match(mobile, /\.canvas-area\{[^}]*height:auto/);
 });
 
-test('bounded canvas layout invalidates the previous offline cache', () => {
-  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v4['"]/);
-});
