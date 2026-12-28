@@ -172,9 +172,9 @@ test('text inspector commits one edit session and supports cancel and double-cli
 
 test('pending text edits are committed before autosave, export, and replacing a document', () => {
   assert.match(main, /async function saveNow\(\)\s*\{\s*textPanel\?\.commit\(\)/);
-  assert.match(main, /\$\('#export-button'\)\.addEventListener\('click', \(\) => \{\s*textPanel\?\.commit\(\)/);
+  assert.match(main, /\$\('#export-button'\)\.addEventListener\('click', async \(\) => \{\s*textPanel\?\.commit\(\)/);
   assert.match(main, /function newDocument\(\)\s*\{\s*if \(!window\.confirm\([\s\S]*?textPanel\?\.commit\(\)/);
-  assert.match(main, /function importImageAsDocument\(image, name\)\s*\{\s*textPanel\?\.commit\(\)/);
+  assert.match(main, /function importImageAsDocument\(image, name\)\s*\{\s*textPanel\?\.commit\(\)/);\n  assert.match(main, /createDocumentFromImage\(image, \{name\}\)/);
 });
 
 test('typing in inspector fields suppresses drawing shortcuts and mobile text fields remain reachable', () => {
@@ -226,4 +226,18 @@ test('legacy autosaves are migrated only after successful decode and hydration',
 test('project replacement commits any active opacity drag before resetting the shared timeline', () => {
   assert.match(main, /function replaceDocument\(nextDocument, nextSurfaces = null\)\s*\{\s*layerManager\?\.commitOpacityEdit\(\)/);
   assert.match(main, /layerManager\.history = documentHistory/);
+});
+
+
+test('PNG export composes all visible document layers at native resolution without editor overlays', () => {
+  assert.match(main, /exportProjectPNG\(documentModel, rasterSurfaces\)/);
+  assert.match(main, /import \{ serializeProject, migrateLegacyAutosave, hydrateProject, createDocumentFromImage, exportProjectPNG \} from '\.\/project-io\.js'/);
+  const exportHandler = main.slice(main.indexOf("$('#export-button')"), main.indexOf("$('#zoom-in')"));
+  assert.match(exportHandler, /await exportProjectPNG\(documentModel, rasterSurfaces\)/);
+  assert.doesNotMatch(exportHandler, /canvas\.toBlob/);
+  assert.match(main, /drawTextLayer\(context, layer, \{applyOpacity:false\}\)/);
+});
+
+test('editable text opacity is not multiplied twice by both the compositor and text renderer', () => {
+  assert.match(main, /composeDocument\(documentModel, rasterSurfaces, displayContext, \(layer, context\) => drawTextLayer\(context, layer, \{applyOpacity:false\}\)\)/);
 });
