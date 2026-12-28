@@ -361,7 +361,9 @@ layerPanel = createLayerPanel({
   getDocument:() => documentModel,
   selectLayer:layerId => {
     textPanel?.commit();
-    return layerManager.selectLayer(layerId);
+    const selected = layerManager.selectLayer(layerId);
+    if (selected) syncToolInspector();
+    return selected;
   },
   executeLayerCommand
 });
