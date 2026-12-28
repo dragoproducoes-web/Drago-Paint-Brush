@@ -8,8 +8,9 @@ Make text layers behave like independent objects until the user explicitly enter
 
 - A single click on an existing visible text layer selects it. The selection frame and handles remain visible while the Text tool is active.
 - A single click followed by a drag moves the selected text object. Dragging side handles changes its text frame and reflows text without changing font size. Dragging corner handles scales the frame and font proportionally. The rotation handle continues to rotate the object.
-- A click without movement selects the object only. It must not focus the text editor.
-- A double-click on the selected text object enters text-edit mode and focuses the text content editor. Typography controls remain available during that edit session.
+- A click without movement selects the object only. It must not focus or display the text-content editor.
+- While in object mode, typography controls remain available in the inspector; the text-content field and Apply/Cancel actions stay hidden.
+- A double-click on the selected text object enters text-edit mode, reveals the text-content editor and focuses it. Typography controls remain available during that edit session.
 - Selecting another tool commits the pending text-edit session. Returning to the Text tool does not automatically reopen editing; the user must double-click the object.
 - Creating a new text layer retains the existing create-and-start-edit flow.
 - The text remains a structured TextLayer. No rasterization is introduced by selection, movement, resizing, or editing.
@@ -45,10 +46,10 @@ Make text layers behave like independent objects until the user explicitly enter
 
 ## Acceptance criteria
 
-- One click selects an existing text object and shows its bounding frame and handles without focusing the editor.
+- One click selects an existing text object and shows its bounding frame and handles without displaying or focusing the content editor; typography controls remain visible.
 - Dragging the object moves it and adds one undoable Transformar texto command.
 - Dragging side/corner handles resizes it and adds one undoable transform command; rotation still works.
-- Double-click enters text edit mode; edits to content/font/size/style commit as one Editar texto command.
+- Double-click reveals and focuses the content editor; edits to content/font/size/style commit as one Editar texto command, and Apply/Cancel controls are shown only in this mode.
 - Selecting another tool commits editing and hides the text selection overlay; selecting Text again selects the object but does not enter edit mode.
 - Ctrl/Cmd+Z, Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z work while text fields have focus and preserve chronological history.
 - All existing automated tests continue to pass.
