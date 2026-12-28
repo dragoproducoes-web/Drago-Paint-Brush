@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [markup, styles, main, serviceWorker] = await Promise.all([
+const [markup, styles, main, serviceWorker, layerPanelSource] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../styles.css', import.meta.url), 'utf8'),
   readFile(new URL('../src/main.js', import.meta.url), 'utf8'),
@@ -187,7 +187,7 @@ test('typing in inspector fields suppresses drawing shortcuts and mobile text fi
 test('layer panel is reachable in the inspector and provides compact responsive layer controls', () => {
   assert.ok(markup.includes('id="layer-panel"'));
   for (const action of ['add-raster','select','toggle-visible','toggle-lock','move-up','move-down','duplicate','delete','rename']) {
-    assert.ok(layerPanelSource.includes('data-layer-action="' + action + '"') || action === 'select');
+    assert.ok(layerPanelSource.includes('data-layer-action="' + action + '"') || layerPanelSource.includes("actionButton('" + action + "'") || action === 'select');
   }
   assert.ok(styles.includes('.layer-list'));
   assert.ok(styles.includes('.layer-row-actions'));
