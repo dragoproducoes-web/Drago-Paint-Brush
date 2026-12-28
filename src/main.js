@@ -387,6 +387,7 @@ function beginTextInteraction(point, event) {
       canvas.setPointerCapture?.(event.pointerId);
     }
     renderDocument();
+    layerPanel?.render();
     textPanel?.render();
     return;
   }
@@ -413,6 +414,7 @@ function beginTextInteraction(point, event) {
   state.activePointer = event.pointerId;
   canvas.setPointerCapture?.(event.pointerId);
   renderDocument();
+  layerPanel?.render();
   textPanel?.render();
 }
 
@@ -469,11 +471,15 @@ function finishTextInteraction(cancel = false) {
         documentModel.layers.splice(Math.min(savedIndex, documentModel.layers.length), 0, after);
         documentModel.selectedLayerId = layerId;
         renderDocument();
+        layerPanel?.render();
+        textPanel?.render();
       };
       const remove = () => {
         documentModel.layers = documentModel.layers.filter(item => item.id !== layerId);
         documentModel.selectedLayerId = previousSelected;
         renderDocument();
+        layerPanel?.render();
+        textPanel?.render();
       };
       documentHistory.push({
         label:'Criar texto', byteSize:JSON.stringify(after).length * 2,
@@ -485,6 +491,7 @@ function finishTextInteraction(cancel = false) {
       scheduleAutosave();
     }
     renderDocument();
+    layerPanel?.render();
     textPanel?.render();
     updateHistory();
   }
@@ -502,6 +509,7 @@ function finishTextInteraction(cancel = false) {
       }
     }
     renderDocument();
+    layerPanel?.render();
     textPanel?.render();
     updateHistory();
   }
