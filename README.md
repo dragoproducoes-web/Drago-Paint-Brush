@@ -51,7 +51,7 @@ npm test
 
 ## Publicação
 
-O workflow `.github/workflows/pages.yml` prepara apenas os arquivos do aplicativo e publica via GitHub Pages quando houver push em `main`. Para ativar, em **Settings → Pages**, selecione **GitHub Actions** como fonte de publicação. Como o repositório está privado, a disponibilidade do Pages depende do plano e das configurações da conta; este projeto não altera a visibilidade do repositório.
+O workflow `.github/workflows/pages.yml` publica o aplicativo via GitHub Pages quando há push em `main`. Esta branch de desenvolvimento não altera o site publicado; a versão online só muda depois que as alterações forem integradas à `main`.
 
 **Nota sobre a borracha:** esta versão trabalha sobre papel branco opaco; a borracha restaura branco sólido e ignora o controle de opacidade. Apagar para transparência ou recuperar pixels de uma imagem importada depende de camadas e fica para uma etapa futura.\n\n## Ainda não incluído
 
