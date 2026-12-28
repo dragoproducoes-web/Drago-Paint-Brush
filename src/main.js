@@ -1,7 +1,8 @@
 import { DrawingEngine } from './engine.js';
 import { sanitizeFilename, normalizeDocumentSize } from './core.js';
 import { clampZoom, pointerToCanvasPoint, zoomScrollOffset, canvasStageSize, scrollViewportByWheel } from './viewport.js';
-import { createAutosaveRecord, ProjectStore } from './storage.js';
+import { ProjectStore } from './storage.js';
+import { serializeProject, migrateLegacyAutosave, hydrateProject } from './project-io.js';
 import { createDocument, createRasterLayer, createTextLayer, findLayer, updateLayer } from './document.js';
 import { createDocumentRasterSurfaces } from './raster.js';
 import { DocumentHistory } from './history.js';
@@ -209,18 +210,17 @@ function setColor(color) {
 
 async function saveNow() {
   textPanel?.commit();
+  layerManager?.commitOpacityEdit();
   clearTimeout(state.autosaveTimer);
   if (state.saving) { state.saveAgain = true; return; }
   state.saving = true;
   try {
-    renderDocument();
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) { setStatus('Não foi possível preparar o salvamento local'); return; }
-    const record = createAutosaveRecord(blob, canvas.width, canvas.height);
+    const record = await serializeProject(documentModel, rasterSurfaces);
     const saved = await projectStore.save(record);
     setStatus(saved ? `Salvo neste dispositivo · ${new Date(record.updatedAt).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}` : 'Armazenamento local indisponível · exporte o PNG para guardar');
-  } catch { setStatus('Falha no salvamento local · exporte o PNG para guardar'); }
-  finally {
+  } catch (error) {
+    setStatus(error?.message || 'Falha no salvamento local · exporte o PNG para guardar');
+  } finally {
     state.saving = false;
     if (state.saveAgain) { state.saveAgain = false; scheduleAutosave(); }
   }
@@ -670,6 +670,7 @@ function replaceDocument(nextDocument, nextSurfaces = null) {
   documentHistory = new DocumentHistory({ onChange:updateHistory });
   engine.history = documentHistory;
   layerManager.history = documentHistory;
+  layerManager.cancelOpacityEdit?.();
   renderDocument();
   layerPanel?.render();
   textPanel?.render();
@@ -720,13 +721,30 @@ function importImageAsDocument(image, name) {
 
 async function restoreAutosave() {
   const record = await projectStore.load();
-  if (!record?.blob) return;
+  if (!record) return;
   try {
-    const image = await loadImage(record.blob);
-    const dimensions = importImageAsDocument(image, 'Recuperado');
-    state.zoom=1; state.autoFit=false; syncCanvasDisplay(); updateHistory();
-    setStatus(`Desenho recuperado · ${dimensions.width} × ${dimensions.height} px`);
-  } catch { setStatus('Não foi possível recuperar o último desenho'); }
+    const migrating = record.schemaVersion !== 2;
+    const versionedRecord = migrating
+      ? await migrateLegacyAutosave(record, {decodeBlob:loadImage})
+      : record;
+    const restored = await hydrateProject(versionedRecord, {decodeBlob:loadImage});
+    replaceDocument(restored.document, restored.rasterSurfaces);
+    state.zoom=1;
+    state.autoFit=false;
+    syncCanvasDisplay();
+    updateHistory();
+
+    if (migrating) {
+      const upgraded = await projectStore.save(versionedRecord);
+      setStatus(upgraded
+        ? `Desenho antigo convertido para camadas · ${restored.document.width} × ${restored.document.height} px`
+        : 'Desenho antigo recuperado; não foi possível atualizar o autosave local · exporte o PNG para guardar');
+    } else {
+      setStatus(`Desenho recuperado · ${restored.document.width} × ${restored.document.height} px`);
+    }
+  } catch (error) {
+    setStatus(error?.message || 'Não foi possível recuperar o último desenho');
+  }
 }
 
 $('#open-button').addEventListener('click', () => $('#image-input').click());
