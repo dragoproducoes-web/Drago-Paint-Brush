@@ -7,3 +7,5 @@ Pre-flight: no shared interfaces.
 Task 1: complete (commit 843e28c, tests: `npm test` → exit 0 — core tests pass locally; final suite verification recorded below).
 
 Task 2: complete (commit e9a3169, tests: `npm test` → exit 0 — drawing engine tests pass locally; full suite verified before integration).
+
+Task 3: complete (commit 9333f30, tests: `npm test` → exit 0 — viewport behavior and UI integration checked locally; full suite rerun after all tasks).
