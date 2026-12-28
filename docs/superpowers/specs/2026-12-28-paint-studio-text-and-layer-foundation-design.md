@@ -1,7 +1,7 @@
 # Drago Paint Studio — Editable text and layer foundation
 
 Date: 2026-12-28  
-Status: Proposed — awaiting user approval
+Status: Approved for implementation — user approved on 2026-12-28
 
 ## Intent
 
@@ -139,3 +139,8 @@ The design was reviewed as the implementer using the builder-check questions. No
 - **History memory:** keep the current approximate 128 MB history budget at the document level; discard oldest commands as needed rather than keeping unbounded full-document snapshots.
 
 No remaining question requires the user to decide before a build plan can be made. These details are proposed design defaults and are subject to the user's approval of this document.
+
+
+## Relationship to the master product brief
+
+The full `PROJETO: ATELIÊ DIGITAL` prompt supplied by the user remains the master product brief. This increment advances the document/layer foundation of original Phase 3 and anticipates the editable-text foundation of Phase 4. It does not declare either phase complete. The longer-term scope — brushes and dynamics, selections/transforms, groups, masks, blend modes, colors, vector tools, filters, symmetry/perspective, references, animation, pixel art, advanced formats, ICC, performance, offline/PWA and pigment simulation — remains governed by that brief and the phase map in `docs/ATELIE-DIGITAL-MASTER-ROADMAP.md`.
