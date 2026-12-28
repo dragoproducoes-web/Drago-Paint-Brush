@@ -1,6 +1,6 @@
 import { DrawingEngine } from './engine.js';
 import { sanitizeFilename } from './core.js';
-import { clampZoom, pointerToCanvasPoint, zoomScrollOffset } from './viewport.js';
+import { clampZoom, pointerToCanvasPoint, zoomScrollOffset, canvasStageSize } from './viewport.js';
 import { createAutosaveRecord, ProjectStore } from './storage.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -8,9 +8,11 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const canvas = $('#drawing-canvas');
 const viewport = $('#canvas-viewport');
 const paperFrame = $('#paper-frame');
-const engine = new DrawingEngine(canvas);
+const previewCanvas = $('#drawing-preview');
+const stageInner = $('.stage-inner');
+const engine = new DrawingEngine(canvas, { previewCanvas });
 const projectStore = new ProjectStore();
-const toolLabels = { brush:'Pincel', pencil:'Lápis', marker:'Marcador', charcoal:'Carvão', eraser:'Borracha', eyedropper:'Conta-gotas' };
+const toolLabels = { brush:'Pincel', pencil:'Lápis', marker:'Marcador', charcoal:'Carvão', eraser:'Borracha', line:'Linha', eyedropper:'Conta-gotas' };
 const state = {
   tool:'brush', lastPaintTool:'brush', size:24, opacity:.9, smoothing:.18,
   color:'#20242c', pressure:true, zoom:1, spaceDown:false, activePointer:null,
@@ -36,6 +38,11 @@ function syncCanvasDisplay() {
   paperFrame.style.height = `${height}px`;
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
+  previewCanvas.style.width = `${width}px`;
+  previewCanvas.style.height = `${height}px`;
+  const stageSize = canvasStageSize(width, height, viewport.clientWidth, viewport.clientHeight);
+  stageInner.style.width = `${stageSize.width}px`;
+  stageInner.style.height = `${stageSize.height}px`;
   $('#zoom-value').textContent = `${Math.round(state.zoom * 100)}%`;
   updateInfo();
 }
@@ -63,7 +70,7 @@ function setZoom(value, event = null) {
 }
 function applyBrush() {
   engine.setBrush({
-    tool:state.tool === 'eyedropper' ? state.lastPaintTool : state.tool,
+    tool:state.tool === 'eyedropper' || state.tool === 'line' ? state.lastPaintTool : state.tool,
     size:state.size, opacity:state.opacity, smoothing:state.smoothing,
     color:state.color, pressure:state.pressure
   });
@@ -71,7 +78,8 @@ function applyBrush() {
 function setTool(tool) {
   if (!toolLabels[tool]) return;
   state.tool = tool;
-  if (tool !== 'eyedropper') { state.lastPaintTool = tool; applyBrush(); }
+  if (tool !== 'eyedropper' && tool !== 'line') state.lastPaintTool = tool;
+  if (tool !== 'eyedropper') applyBrush();
   $$('[data-tool]').forEach(button => button.classList.toggle('is-active', button.dataset.tool === tool));
   $$('[data-preset]').forEach(button => button.classList.toggle('is-active', button.dataset.preset === tool));
   updateInfo(); setStatus(`${toolLabels[tool]} selecionado`);
@@ -80,6 +88,7 @@ function setColor(color) {
   state.color = color;
   $('#color-picker').value = color;
   $('#color-hex').textContent = color.toUpperCase();
+  $('.color-well').style.setProperty('--selected-color', color);
   $$('.swatch').forEach(button => button.classList.toggle('is-selected', button.dataset.color.toLowerCase() === color.toLowerCase()));
   applyBrush();
 }
@@ -125,7 +134,10 @@ function finishPointer(event) {
     canvas.style.cursor = 'crosshair'; return;
   }
   if (state.activePointer !== event.pointerId) return;
-  engine.endStroke(); state.activePointer = null;
+  const point = canvasPoint(event);
+  if (state.tool === 'line') engine.endLine(point);
+  else engine.endStroke();
+  state.activePointer = null;
   if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
   updateHistory(); setStatus('Traço concluído'); scheduleAutosave();
 }
@@ -139,7 +151,8 @@ canvas.addEventListener('pointerdown', event => {
   const point = canvasPoint(event); if (!point) return;
   if (state.tool === 'eyedropper') { pickColor(point); return; }
   event.preventDefault(); applyBrush();
-  if (engine.beginStroke(point)) {
+  const started = state.tool === 'line' ? engine.beginLine(point) : engine.beginStroke(point);
+  if (started) {
     state.activePointer = event.pointerId;
     canvas.setPointerCapture?.(event.pointerId); updateHistory();
   }
@@ -151,7 +164,10 @@ canvas.addEventListener('pointermove', event => {
     viewport.scrollLeft = state.pan.left - (event.clientX - state.pan.x);
     viewport.scrollTop = state.pan.top - (event.clientY - state.pan.y); return;
   }
-  if (state.activePointer === event.pointerId && point) engine.extendStroke(point);
+  if (state.activePointer === event.pointerId && point) {
+    if (state.tool === 'line') engine.updateLine(point);
+    else engine.extendStroke(point);
+  }
 });
 canvas.addEventListener('pointerup', finishPointer);
 canvas.addEventListener('pointercancel', finishPointer);
@@ -253,7 +269,7 @@ window.addEventListener('keydown',event=>{
   if (command&&event.key.toLowerCase()==='n') {event.preventDefault();newDocument();return;}
   if (event.key==='+'||event.key==='=') setZoom(state.zoom*1.2);
   if (event.key==='-') setZoom(state.zoom/1.2);
-  const tools={b:'brush',p:'pencil',m:'marker',c:'charcoal',e:'eraser',i:'eyedropper'};
+  const tools={b:'brush',p:'pencil',m:'marker',c:'charcoal',e:'eraser',l:'line',i:'eyedropper'};
   if(tools[event.key.toLowerCase()])setTool(tools[event.key.toLowerCase()]);
 });
 window.addEventListener('keyup',event=>{
