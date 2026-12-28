@@ -264,3 +264,21 @@ test('text rotation handle keeps its document-space offset aligned at every zoom
   assert.match(main, /-layer\.height \/ 2 - 28/);
   assert.doesNotMatch(main, /layer\.height \/ 2 - 28 \* zoomScale/);
 });
+
+
+test('the left tool rail is the single source of tool selection and the inspector is contextual', () => {
+  assert.match(markup, /<aside class="tool-rail"[^>]*aria-label="Ferramentas de desenho"/);
+  assert.doesNotMatch(markup, /id="brush-presets"|data-preset=/);
+  assert.match(markup, /id="text-tool-help"/);
+  assert.match(main, /inspector\.dataset\.activeTool\s*=\s*tool/);
+  assert.match(main, /\$\('#text-tool-help'\)\.hidden\s*=\s*tool\s*!==\s*'text'/);
+  assert.match(styles, /\.inspector\[data-active-tool="text"\] \.settings-section/);
+});
+
+test('text controls are placed immediately after the layer manager and before brush controls', () => {
+  const layers = markup.indexOf('id="layer-panel"');
+  const text = markup.indexOf('id="text-inspector"');
+  const brush = markup.indexOf('class="settings-section"');
+  assert.ok(layers >= 0 && text > layers && brush > text);
+  assert.match(markup, /Clique na tela para criar uma caixa de texto/);
+});
