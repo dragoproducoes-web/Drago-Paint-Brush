@@ -85,3 +85,8 @@
 .inspector[data-active-tool="text"] .color-section{display:none}
 .text-tool-help{padding-top:15px;padding-bottom:15px}
 .text-tool-instruction{margin:0;color:#aeb8c1;font-size:10px;line-height:1.55}
+
+
+/* The object inspector stays available after one click; text content opens on double-click. */
+#text-inspector:not([data-editing="true"]) .text-content-control,
+#text-inspector:not([data-editing="true"]) .text-edit-actions{display:none}
