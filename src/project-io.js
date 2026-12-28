@@ -4,6 +4,9 @@ import {
   createTextLayer
 } from './document.js';
 import { createDocumentRasterSurfaces } from './raster.js';
+import { composeDocument } from './compositor.js';
+import { drawTextLayer } from './text.js';
+import { normalizeDocumentSize } from './core.js';
 
 const SCHEMA_VERSION = 2;
 const MAX_DIMENSION = 4096;
@@ -239,4 +242,87 @@ export async function hydrateProject(projectRecord, { decodeBlob, canvasFactory 
   }
 
   return { document, rasterSurfaces };
+}
+
+
+function defaultCanvasFactory() {
+  if (!globalThis.document?.createElement) {
+    throw new Error('A browser canvas or an explicit canvasFactory is required.');
+  }
+  return globalThis.document.createElement('canvas');
+}
+
+export function createDocumentFromImage(image, {
+  name = 'Imagem importada',
+  canvasFactory = defaultCanvasFactory,
+  idFactory
+} = {}) {
+  const sourceWidth = image?.naturalWidth || image?.videoWidth || image?.width;
+  const sourceHeight = image?.naturalHeight || image?.videoHeight || image?.height;
+  if (!Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) || sourceWidth < 1 || sourceHeight < 1) {
+    throw new ProjectRestoreError('A imagem importada não possui dimensões válidas.');
+  }
+  const dimensions = normalizeDocumentSize(sourceWidth, sourceHeight);
+  validateDimensions(dimensions.width, dimensions.height);
+  const document = createDocument({
+    ...dimensions,
+    name:typeof name === 'string' && name.trim() ? name.trim() : 'Imagem importada',
+    ...(typeof idFactory === 'function' ? {idFactory} : {})
+  });
+  const imageLayer = document.layers[0];
+  imageLayer.name = 'Imagem';
+  imageLayer.role = 'image';
+  imageLayer.locked = true;
+  delete imageLayer.backgroundColor;
+  const rasterSurfaces = createDocumentRasterSurfaces(document, canvasFactory);
+  rasterSurfaces.get(imageLayer.id).context.drawImage(
+    image, 0, 0, document.width, document.height
+  );
+  return {document,rasterSurfaces};
+}
+
+export function createCompositeCanvas(
+  documentModel,
+  rasterSurfaces,
+  canvasFactory = defaultCanvasFactory
+) {
+  const document = cloneDocumentDescriptor(documentModel);
+  if (!(rasterSurfaces instanceof Map)) {
+    throw new TypeError('Raster surfaces must be a Map.');
+  }
+  if (typeof canvasFactory !== 'function') {
+    throw new TypeError('canvasFactory must be a function.');
+  }
+  const canvas = canvasFactory();
+  if (!canvas || typeof canvas.getContext !== 'function') {
+    throw new TypeError('canvasFactory must return a canvas element.');
+  }
+  canvas.width = document.width;
+  canvas.height = document.height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new ProjectRestoreError('Não foi possível criar a tela de composição.');
+  composeDocument(document, rasterSurfaces, context, (layer, targetContext) =>
+    drawTextLayer(targetContext, layer, {applyOpacity:false})
+  );
+  return canvas;
+}
+
+export async function exportProjectPNG(
+  documentModel,
+  rasterSurfaces,
+  canvasFactory = defaultCanvasFactory,
+  canvasToBlob = defaultCanvasToBlob
+) {
+  if (typeof canvasToBlob !== 'function') throw new TypeError('A Canvas-to-Blob encoder is required.');
+  const canvas = createCompositeCanvas(documentModel, rasterSurfaces, canvasFactory);
+  let blob;
+  try {
+    blob = await canvasToBlob(canvas, 'image/png');
+  } catch (error) {
+    throw new ProjectRestoreError('Não foi possível exportar a composição do documento.', {cause:error});
+  }
+  if (!isBlob(blob) || blob.type !== 'image/png') {
+    throw new ProjectRestoreError('A composição não foi exportada como PNG.');
+  }
+  return blob;
 }
