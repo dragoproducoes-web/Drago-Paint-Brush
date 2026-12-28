@@ -258,3 +258,9 @@ test('native document workflow no longer exposes the flattened-canvas engine bri
   assert.doesNotMatch(main, /legacyCanvasMode|engine\.setDocumentSize\(|engine\.drawImage\(/);
   assert.match(main, /engine\.syncActiveRasterLayer\(\)/);
 });
+
+
+test('text rotation handle keeps its document-space offset aligned at every zoom level', () => {
+  assert.match(main, /-layer\.height \/ 2 - 28/);
+  assert.doesNotMatch(main, /layer\.height \/ 2 - 28 \* zoomScale/);
+});
