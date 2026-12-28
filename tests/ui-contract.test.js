@@ -284,3 +284,17 @@ test('text controls are placed immediately after the layer manager and before br
   assert.ok(layers >= 0 && text > layers && brush > text);
   assert.match(markup, /Clique na tela para criar uma caixa de texto/);
 });
+
+
+test('switching away from Text commits the active edit and hides its selection frame', () => {
+  const toolSwitch = main.slice(main.indexOf('function setTool('), main.indexOf('function setColor('));
+  assert.match(toolSwitch, /if \(state\.tool !== tool\) textPanel\?\.commit\(\)/);
+  const overlay = main.slice(main.indexOf('function renderSelectionOverlay('), main.indexOf('function renderDocument('));
+  assert.match(overlay, /if \(state\.tool !== 'text'\) return/);
+});
+
+test('single-clicking an existing text object with Text active reopens its editor', () => {
+  const finish = main.slice(main.indexOf('function finishTextInteraction('), main.indexOf('function finishPointer('));
+  assert.match(finish, /!cancel && !transform\.moved && transform\.handle === 'move' && state\.tool === 'text'/);
+  assert.match(finish, /textPanel\?\.beginEdit\(\)/);
+});
