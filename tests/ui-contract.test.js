@@ -256,7 +256,7 @@ test('offline app shell caches every module imported by the layered editor', () 
   ]) {
     assert.ok(serviceWorker.includes(path), 'Missing offline cache entry: ' + path);
   }
-  assert.match(serviceWorker, /drago-paint-studio-v8/);
+  assert.match(serviceWorker, /drago-paint-studio-v9/);
 });
 
 test('native document workflow no longer exposes the flattened-canvas engine bridge', () => {
