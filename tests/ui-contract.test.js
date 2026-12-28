@@ -37,15 +37,17 @@ test('desktop shell grows with the document while retaining a viewport-sized min
   assert.match(workbench, /min-height:\s*calc\(100dvh\s*-\s*68px\)/);
 });
 
-test('mobile layout restores document scrolling instead of forcing the desktop viewport lock', () => {
+test('mobile layout preserves page scrolling and lets the inspector expand naturally', () => {
   const mobile = styles.match(/@media\(max-width:820px\)\{([\s\S]*?)(?=@media\(max-width:580px\))/)?.[1] ?? '';
   assert.match(mobile, /\.app-shell\{[^}]*height:auto/);
   assert.match(mobile, /\.app-shell\{[^}]*min-height:100dvh/);
+  assert.match(mobile, /\.inspector\{[^}]*max-height:none/);
 });
 
-test('desktop page owns vertical overflow while the canvas owns document overflow', () => {
+test('the app page owns vertical navigation instead of trapping it inside the inspector', () => {
   assert.match(styles, /html\s*\{[^}]*overflow-y:\s*scroll/s);
   assert.match(styles, /body\s*\{[^}]*overflow:\s*visible/s);
+  assert.match(styles, /\.inspector\s*\{[^}]*min-height:auto;overflow:visible/s);
   assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow-y:\s*scroll/s);
   assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow-x:\s*auto/s);
 });
