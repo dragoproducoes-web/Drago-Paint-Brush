@@ -209,3 +209,120 @@ test('decode failures do not mutate the supplied project record',async()=>{
   );
   assert.equal(JSON.stringify({ ...record, rasterBlobs:Object.keys(record.rasterBlobs) }),originalJSON);
 });
+
+
+function compositeContext() {
+  const operations = [];
+  const stack = [];
+  return {
+    operations,
+    globalAlpha:1,
+    fillStyle:'#000000',
+    font:'',
+    textAlign:'left',
+    textBaseline:'alphabetic',
+    letterSpacing:'0px',
+    clearRect(...args) { operations.push(['clearRect',...args]); },
+    drawImage(image,x,y) { operations.push(['drawImage',image.id,x,y,this.globalAlpha]); },
+    save() {
+      stack.push({
+        globalAlpha:this.globalAlpha,
+        fillStyle:this.fillStyle,
+        font:this.font,
+        textAlign:this.textAlign,
+        textBaseline:this.textBaseline,
+        letterSpacing:this.letterSpacing
+      });
+      operations.push(['save']);
+    },
+    restore() {
+      Object.assign(this,stack.pop());
+      operations.push(['restore']);
+    },
+    translate(x,y) { operations.push(['translate',x,y]); },
+    rotate(angle) { operations.push(['rotate',angle]); },
+    measureText(value) { return {width:Array.from(value).length*10}; },
+    fillText(value,x,y) { operations.push(['fillText',value,x,y,this.globalAlpha,this.fillStyle]); }
+  };
+}
+function compositeCanvasFactory() {
+  const context=compositeContext();
+  return {width:0,height:0,context,getContext(type){return type==='2d'?context:null;}};
+}
+
+test('composite canvas uses full document dimensions and visible layer order, visibility and opacity',async()=>{
+  const document=createDocument({width:320,height:180,idFactory:(()=>{let n=0;return()=>'export-'+(++n);})()});
+  document.layers[0].role='image';
+  delete document.layers[0].backgroundColor;
+  document.layers[1].opacity=.5;
+  const hidden=createRasterLayer({id:'hidden',name:'Oculta',visible:false});
+  const text=createTextLayer({id:'export-text',text:'Título',x:20,y:24,width:180,height:60,opacity:.4});
+  document.layers.push(hidden,text);
+  const surfaces=new Map([
+    [document.layers[0].id,{canvas:{id:'locked-base'}}],
+    [document.layers[1].id,{canvas:{id:'paint-layer'}}],
+    ['hidden',{canvas:{id:'hidden-layer'}}]
+  ]);
+  const {createCompositeCanvas}=await import('../src/project-io.js');
+  const canvas=createCompositeCanvas(document,surfaces,compositeCanvasFactory);
+  assert.equal(canvas.width,320);
+  assert.equal(canvas.height,180);
+  const rasterOperations=canvas.context.operations.filter(operation=>operation[0]==='drawImage');
+  assert.deepEqual(rasterOperations,[
+    ['drawImage','locked-base',0,0,1],
+    ['drawImage','paint-layer',0,0,.5]
+  ]);
+  assert.doesNotMatch(JSON.stringify(canvas.context.operations),/hidden-layer/);
+  const textOperation=canvas.context.operations.find(operation=>operation[0]==='fillText');
+  assert.deepEqual(textOperation,['fillText','Título',-90,-30,.4,'#20242c']);
+});
+
+test('composite export excludes the editor selection overlay and returns a full-resolution PNG Blob',async()=>{
+  const document=createDocument({width:210,height:130,idFactory:(()=>{let n=0;return()=>'png-'+(++n);})()});
+  document.layers[1].visible=false;
+  const surfaces=new Map([
+    [document.layers[0].id,{canvas:{id:'paper'}}],
+    [document.layers[1].id,{canvas:{id:'paint'}}]
+  ]);
+  const {exportProjectPNG}=await import('../src/project-io.js');
+  let exportedCanvas=null;
+  const blob=await exportProjectPNG(document,surfaces,compositeCanvasFactory,async canvas=>{
+    exportedCanvas=canvas;
+    return new Blob([JSON.stringify({
+      width:canvas.width,height:canvas.height,operations:canvas.context.operations
+    })],{type:'image/png'});
+  });
+  assert.equal(blob.type,'image/png');
+  assert.equal(exportedCanvas.width,210);
+  assert.equal(exportedCanvas.height,130);
+  assert.ok(exportedCanvas.context.operations.some(operation=>operation[0]==='clearRect'));
+  assert.doesNotMatch(await blob.text(),/selection-overlay|resize-handle/);
+  assert.doesNotMatch(await blob.text(),/drawImage.*paint/);
+});
+
+test('image import creates a locked image base and a separate transparent paint layer',async()=>{
+  const {createDocumentFromImage}=await import('../src/project-io.js');
+  const imported= createDocumentFromImage(
+    {naturalWidth:160,naturalHeight:90,id:'source-image'},
+    {name:'Referência',canvasFactory:compositeCanvasFactory,idFactory:(()=>{let n=0;return()=>'import-'+(++n);})()}
+  );
+  assert.equal(imported.document.name,'Referência');
+  assert.equal(imported.document.width,160);
+  assert.equal(imported.document.height,90);
+  assert.equal(imported.document.layers.length,2);
+  const [base,paint]=imported.document.layers;
+  assert.equal(base.role,'image');
+  assert.equal(base.locked,true);
+  assert.equal('backgroundColor' in base,false);
+  assert.equal(paint.role,'content');
+  assert.equal(paint.locked,false);
+  assert.equal(imported.document.activeRasterLayerId,paint.id);
+  assert.deepEqual(imported.rasterSurfaces.get(base.id).context.operations[0],['drawImage',{id:'source-image'},0,0,160,90]);
+  assert.deepEqual(imported.rasterSurfaces.get(paint.id).context.operations,[]);
+});
+
+test('image import refuses invalid and oversized source dimensions',async()=>{
+  const {createDocumentFromImage,ProjectRestoreError}=await import('../src/project-io.js');
+  assert.throws(()=>createDocumentFromImage({naturalWidth:0,naturalHeight:90}),ProjectRestoreError);
+  assert.throws(()=>createDocumentFromImage({naturalWidth:4096,naturalHeight:4096}),ProjectRestoreError);
+});
