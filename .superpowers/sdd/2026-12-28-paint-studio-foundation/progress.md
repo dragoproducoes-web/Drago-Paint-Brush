@@ -3,3 +3,5 @@
 Workspace adaptation: GitHub connector exposes branch operations but no local worktree primitive or repository shell. Isolated workspace is `feat/paint-studio-foundation`; all code and docs stay on this branch. `main` is unchanged.
 Ruling: Use a dedicated GitHub branch instead of a filesystem worktree — connector cannot create/manage local worktrees, and branch isolation prevents writes to main — cost if wrong: there is no separate local checkout or parallel worktree state.
 Pre-flight: no shared interfaces.
+
+Task 1: complete (commit 843e28c, tests: `npm test` → exit 0 — core tests pass locally; final suite verification recorded below).
