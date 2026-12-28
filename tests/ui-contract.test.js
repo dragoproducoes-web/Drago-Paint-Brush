@@ -94,7 +94,7 @@ test('editor opens at native 100 percent zoom instead of fitting away vertical c
   assert.match(main, /autoFit:false/);
   assert.match(main, /state\.zoom=1; state\.autoFit=false; syncCanvasDisplay\(\); restoreAutosave\(\)/);
   assert.doesNotMatch(main, /requestAnimationFrame\(fitToViewport\)/);
-  assert.match(main, /state\.projectName='Recuperado'; state\.zoom=1; state\.autoFit=false; syncCanvasDisplay\(\); updateHistory\(\)/);
+  assert.match(main, /importImageAsDocument\(image, 'Recuperado'\)/);
 });
 
 test('unmodified trackpad wheel gestures explicitly move the canvas while modifier gestures zoom', () => {
@@ -135,7 +135,7 @@ test('text selection and transform handles stay on an export-excluded overlay', 
 
 test('new text creation and object transforms each commit a single undoable history command', () => {
   assert.match(main, /label:\s*['"]Criar texto['"]/);
-  assert.match(main, /label:\s*['"]Transformar texto['"]/);
+  assert.match(main, /pushTextCommand\(['"]Transformar texto['"]/);
   assert.match(main, /documentHistory\.push\(/);
   assert.match(main, /state\.textCreation/);
   assert.match(main, /state\.textTransform/);
