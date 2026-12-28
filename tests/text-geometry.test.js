@@ -72,8 +72,8 @@ test('corner handles scale the frame and font proportionally around the opposite
 });
 
 test('rotation handle adjusts angle and normalizes the result', () => {
-  const start = { x: 200, y: 130 };
-  const current = { x: 150, y: 80 };
+  const start = { x: 300, y: 130 };
+  const current = { x: 200, y: 30 };
   const rotated = transformTextLayer(base, 'rotate', start, current);
   assert.equal(rotated.rotation, -Math.PI / 2);
   const normalized = transformTextLayer({ ...base, rotation: Math.PI * 1.8 }, 'rotate', start, current);
