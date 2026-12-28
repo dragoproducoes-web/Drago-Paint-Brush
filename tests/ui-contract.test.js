@@ -28,3 +28,18 @@ test('straight-line tool is present and uses a separate preview canvas', () => {
   assert.match(main, /endLine\(/);
   assert.match(main, /l:\s*'line'/);
 });
+
+test('desktop shell has a definite viewport height so the canvas viewport can scroll internally', () => {
+  const shell = styles.match(/\.app-shell\s*\{([^}]*)\}/)?.[1] ?? '';
+  const workbench = styles.match(/\.workbench\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(shell, /height:\s*100vh/);
+  assert.match(shell, /height:\s*100dvh/);
+  assert.match(shell, /min-height:\s*0/);
+  assert.match(workbench, /height:\s*100%/);
+});
+
+test('mobile layout restores document scrolling instead of forcing the desktop viewport lock', () => {
+  const mobile = styles.match(/@media\(max-width:820px\)\{([\s\S]*?)(?=@media\(max-width:580px\))/)?.[1] ?? '';
+  assert.match(mobile, /\.app-shell\{[^}]*height:auto/);
+  assert.match(mobile, /\.app-shell\{[^}]*min-height:100dvh/);
+});
