@@ -34,7 +34,8 @@
 **Files:**
 - Create: src/text-interaction.js
 - Modify: src/main.js
-- Modify: tests/ui-contract.test.js
+- Modify: src/text-panel.js, index.html, styles.css, sw.js
+- Modify: tests/ui-contract.test.js, tests/text-panel.test.js
 - Create: tests/text-interaction.test.js
 
 **Interfaces:**
@@ -48,12 +49,14 @@
 - [ ] Step 3: Implement resolveTextInteraction using getTextHandleAtPoint and hitTestTextLayer; do not duplicate geometry algorithms.
 - [ ] Step 4: Integrate into main.js:
   - Remove automatic textPanel.beginEdit() when activating the Text tool.
+  - Keep the text-content textarea and Apply/Cancel buttons hidden while an object is merely selected; show them only when TextPanel.beginEdit() is called. Keep typography controls visible in object mode.
   - Remove automatic edit entry after a click with no movement.
   - Keep new text creation entering edit mode after its creation command is committed.
   - Enter edit mode for an existing object only from the canvas double-click handler, and only while the Text tool is active.
   - Use the resolver for pointer-down; a body press starts move, a handle press starts the corresponding transform, and an empty-canvas press creates text as before.
   - Keep selection overlay visible for selected text while Text is active and refresh it when switching tools.
   - Add transform cursor feedback on hover for move, resize and rotation handles without changing gesture behavior.
+  - Bump the service worker cache version and precache the new text interaction/history modules plus the updated TextPanel.
 - [ ] Step 5: Add interaction-contract regression tests proving tool activation and a single click do not open edit mode, double-click does, and drag/resize pointer movement reaches the existing transform/history path.
 - [ ] Step 6: Run node --test tests/text-interaction.test.js tests/text-geometry.test.js tests/ui-contract.test.js.
   - Expected: all targeted tests pass, with move/resize routed to transformTextLayer and only double-click calling beginEdit.
