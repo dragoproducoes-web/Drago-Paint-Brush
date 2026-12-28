@@ -329,3 +329,23 @@ test('image import rejects invalid dimensions and scales oversized images to the
   assert.equal(oversized.document.height,4000);
   assert.ok(oversized.document.width*oversized.document.height<=16_000_000);
 });
+
+
+test('composite export fails closed when a raster layer surface is missing',async()=>{
+  const document=createDocument({width:80,height:60});
+  const surfaces=createDocumentRasterSurfaces(document,canvasFactory);
+  surfaces.delete(document.layers[1].id);
+  const {createCompositeCanvas,ProjectRestoreError}=await import('../src/project-io.js');
+  assert.throws(()=>createCompositeCanvas(document,surfaces,compositeCanvasFactory),ProjectRestoreError);
+});
+
+test('hiding the paper layer leaves the composite canvas transparent underneath visible artwork',async()=>{
+  const document=createDocument({width:80,height:60});
+  document.layers[0].visible=false;
+  const surfaces=createDocumentRasterSurfaces(document,canvasFactory);
+  surfaces.get(document.layers[1].id).context.operations.push(['paint-visible-pixels']);
+  const {createCompositeCanvas}=await import('../src/project-io.js');
+  const canvas=createCompositeCanvas(document,surfaces,compositeCanvasFactory);
+  assert.deepEqual(canvas.context.operations[0],['clearRect',0,0,80,60]);
+  assert.deepEqual(canvas.context.operations.filter(operation=>operation[0]==='drawImage'),[]);
+});
