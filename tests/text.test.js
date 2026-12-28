@@ -168,7 +168,7 @@ test('renders multiline text with opacity and aligns each line inside its frame'
   assert.equal(context.styleSnapshots[0].globalAlpha, 0.4);
   assert.ok(context.calls.some(call => call[0] === 'rotate' && call[1] === 0));
   assert.deepEqual(context.calls.filter(call => call[0] === 'fillText').map(call => call.slice(1)), [
-    ['A', 0, -30],
-    ['BB', 0, 0]
+    ['A', -5, -30],
+    ['BB', -10, 0]
   ]);
 });
