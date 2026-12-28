@@ -272,11 +272,15 @@ function pushTextCommand(label, layerId, before, after) {
       const layer = findLayer(documentModel, layerId);
       if (layer) Object.assign(layer, before);
       renderDocument();
+      layerPanel?.render();
+      textPanel?.render();
     },
     redo:() => {
       const layer = findLayer(documentModel, layerId);
       if (layer) Object.assign(layer, after);
       renderDocument();
+      layerPanel?.render();
+      textPanel?.render();
     }
   });
 }
@@ -618,13 +622,17 @@ $('#quick-palette').addEventListener('click', event => {
 });
 
 $('#undo-button').addEventListener('click', () => {
+  textPanel?.commit();
   if (engine.undo()) {
-    renderDocument(); updateHistory(); setStatus('Última ação desfeita'); scheduleAutosave();
+    renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory();
+    setStatus('Última ação desfeita'); scheduleAutosave();
   }
 });
 $('#redo-button').addEventListener('click', () => {
+  textPanel?.commit();
   if (engine.redo()) {
-    renderDocument(); updateHistory(); setStatus('Ação refeita'); scheduleAutosave();
+    renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory();
+    setStatus('Ação refeita'); scheduleAutosave();
   }
 });
 $('#clear-button').addEventListener('click', () => {
@@ -760,13 +768,16 @@ window.addEventListener('keydown',event=>{
   const command=event.ctrlKey||event.metaKey;
   if (command&&event.key.toLowerCase()==='z') {
     event.preventDefault();
-    if(event.shiftKey)engine.redo();else engine.undo();
     textPanel?.commit();
+    if(event.shiftKey)engine.redo();else engine.undo();
     renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory(); scheduleAutosave();
     return;
   }
   if (command&&event.key.toLowerCase()==='y') {
-    event.preventDefault(); textPanel?.commit(); engine.redo(); renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory(); scheduleAutosave();
+    event.preventDefault();
+    textPanel?.commit();
+    engine.redo();
+    renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory(); scheduleAutosave();
     return;
   }
   if (event.code==='Space') {
