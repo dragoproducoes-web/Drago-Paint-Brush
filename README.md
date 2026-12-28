@@ -58,3 +58,30 @@ O workflow `.github/workflows/pages.yml` publica o aplicativo via GitHub Pages q
 ## Ainda não incluído
 
 Camadas, máscaras, modos de mesclagem, ferramentas vetoriais, filtros, gerenciamento ICC, PSD/ORA, animação, pixel art e simulação física de pigmentos são etapas futuras. Não aparecem como recursos ativos nesta versão.
+
+
+## Estado da implementação em relação ao projeto Ateliê Digital
+
+A aplicação continua sendo desenvolvida a partir do escopo integral definido no projeto mestre. Os recursos abaixo são os que estão efetivamente implementados nesta versão; itens planejados não devem ser interpretados como ferramentas já disponíveis.
+
+### Implementado nesta linha de desenvolvimento
+- Motor de pintura Canvas 2D com pincel, lápis, marcador, carvão, borracha e linha.
+- Controles de tamanho, opacidade, cor, estabilização e suporte à pressão quando o dispositivo fornece esse dado.
+- Navegação por zoom e rolagem vertical/horizontal.
+- Documentos com camadas raster independentes e fundo protegido.
+- Ferramenta Texto como objeto editável, com edição multilinha, fontes locais, tamanho, peso, itálico, preenchimento, alinhamento, entrelinha, espaçamento, movimentação, redimensionamento e rotação.
+- Painel de camadas com criação, seleção, duplicação, renomeação, visibilidade, bloqueio, opacidade, reordenação e exclusão.
+- Histórico cronológico compartilhado, com orçamento de memória.
+- Salvamento automático local por camada, migração do autosave PNG antigo e exportação PNG em resolução do documento.
+- PWA com app shell offline e persistência local via IndexedDB.
+
+### Ainda não implementado
+Grupos de camadas, máscaras, modos de mesclagem, seleção e transformação de conteúdo raster, vetores editáveis, ferramentas geométricas avançadas, gradientes, paletas avançadas, curvas de pressão, inclinação e rotação da caneta, biblioteca extensa de pincéis texturizados, simetria, perspectiva, réguas e guias, filtros não destrutivos, referências, animação 2D, pixel art, spritesheets, formato nativo exportável, OpenRaster, PSD, plugins e simulação física de pigmentos.
+
+### Sequência de evolução
+1. Completar os recursos de edição e composição da fase de camadas: grupos, máscaras, mesclagem, seleções, transformações e filtros.
+2. Expandir as ferramentas profissionais: vetores, formas, simetria, perspectiva, guias, réguas e referências.
+3. Construir os módulos especializados de pixel art, animação e sprites.
+4. Consolidar otimização, compatibilidade, testes de desempenho, recuperação e instalação offline.
+
+A ferramenta Texto foi antecipada a pedido do usuário e implementada como objeto de camada, para que a arquitetura não precise ser refeita quando os vetores e os demais recursos profissionais forem adicionados. O objetivo continua sendo um instrumento de desenho real: nenhum recurso deve ser marcado como concluído apenas por existir um botão ou painel.
