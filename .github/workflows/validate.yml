@@ -1,4 +1,5 @@
 name: Validate Drago Paint Studio
+# Regression gate: text object selection, pointer transforms and document-wide undo (2026-12-28).
 
 on:
   push:
