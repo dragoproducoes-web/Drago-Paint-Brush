@@ -188,13 +188,21 @@ function applyBrush() {
   });
 }
 
+function syncToolInspector() {
+  const inspector = $('.inspector');
+  if (inspector) inspector.dataset.activeTool = state.tool;
+  const selected = findLayer(documentModel, documentModel.selectedLayerId);
+  const textHelp = $('#text-tool-help');
+  if (textHelp) textHelp.hidden = state.tool !== 'text' || selected?.type === 'text';
+}
+
 function setTool(tool) {
   if (!toolLabels[tool]) return;
   state.tool = tool;
   if (tool !== 'eyedropper' && tool !== 'line' && tool !== 'text') state.lastPaintTool = tool;
   if (tool !== 'eyedropper' && tool !== 'text') applyBrush();
-  $$('[data-tool]').forEach(button => button.classList.toggle('is-active', button.dataset.tool === tool));
-  $$('[data-preset]').forEach(button => button.classList.toggle('is-active', button.dataset.preset === tool));
+  $('[data-tool]').forEach(button => button.classList.toggle('is-active', button.dataset.tool === tool));
+  syncToolInspector();
   updateInfo();
   setStatus(`${toolLabels[tool]} selecionado`);
 }
@@ -389,6 +397,7 @@ function beginTextInteraction(point, event) {
     renderDocument();
     layerPanel?.render();
     textPanel?.render();
+    syncToolInspector();
     return;
   }
 
@@ -416,6 +425,7 @@ function beginTextInteraction(point, event) {
   renderDocument();
   layerPanel?.render();
   textPanel?.render();
+  syncToolInspector();
 }
 
 function updateTextCreation(point) {
