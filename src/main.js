@@ -63,6 +63,7 @@ function updateHistory() {
 
 function renderSelectionOverlay() {
   selectionContext.clearRect(0, 0, selectionOverlay.width, selectionOverlay.height);
+  if (state.tool !== 'text') return;
   const layer = findLayer(documentModel, documentModel.selectedLayerId);
   if (!layer || layer.type !== 'text' || !layer.visible) return;
 
@@ -199,6 +200,7 @@ function syncToolInspector() {
 
 function setTool(tool) {
   if (!toolLabels[tool]) return;
+  if (state.tool !== tool) textPanel?.commit();
   state.tool = tool;
   if (tool !== 'eyedropper' && tool !== 'line' && tool !== 'text') state.lastPaintTool = tool;
   if (tool !== 'eyedropper' && tool !== 'text') applyBrush();
@@ -519,6 +521,8 @@ function finishTextInteraction(cancel = false) {
       else if (transform.moved && JSON.stringify(transform.original) !== JSON.stringify(after)) {
         pushTextCommand('Transformar texto', transform.layerId, transform.original, after);
         scheduleAutosave();
+      } else if (!cancel && !transform.moved && transform.handle === 'move' && state.tool === 'text') {
+        textPanel?.beginEdit();
       }
     }
     renderDocument();
