@@ -146,3 +146,38 @@ test('raster painting and text edits render through one document compositor', ()
   assert.match(main, /composeDocument\(documentModel, rasterSurfaces, displayContext, drawTextLayer\)/);
   assert.match(main, /onDocumentDirty:\s*\(\)\s*=>\s*renderDocument\(\)/);
 });
+
+
+test('text inspector exposes editable content and every approved typography control', () => {
+  for (const id of ['text-inspector','text-content','text-font-family','text-font-size','text-font-weight','text-italic','text-color','text-align','text-line-height','text-letter-spacing','text-commit','text-cancel']) {
+    assert.match(markup, new RegExp('id="' + id + '"'));
+  }
+  assert.match(markup, /<textarea id="text-content"/);
+  assert.match(markup, /<datalist id="text-font-families"/);
+  assert.match(markup, /Georgia, serif/);
+  assert.match(markup, /Courier New, monospace/);
+});
+
+test('text inspector commits one edit session and supports cancel and double-click editing', () => {
+  assert.match(main, /import \{ createTextPanel \} from '\.\/text-panel\.js'/);
+  assert.match(main, /updateTextLayer:\(layerId, patch\) =>/);
+  assert.match(main, /updateLayer\(documentModel, layerId, patch\)/);
+  assert.match(main, /commitEdit:\(before, after\) =>/);
+  assert.match(main, /textPanel\?\.beginEdit\(\)/);
+  assert.match(main, /textPanel\?\.commit\(\)/);
+  assert.match(main, /textPanel\?\.cancel/);
+  assert.match(main, /canvas\.addEventListener\('dblclick'/);
+});
+
+test('pending text edits are committed before autosave, export, and replacing a document', () => {
+  assert.match(main, /async function saveNow\(\)\s*\{\s*textPanel\?\.commit\(\)/);
+  assert.match(main, /\$\('#export-button'\)\.addEventListener\('click', \(\) => \{\s*textPanel\?\.commit\(\)/);
+  assert.match(main, /function newDocument\(\)\s*\{\s*if \(!window\.confirm\([\s\S]*?textPanel\?\.commit\(\)/);
+  assert.match(main, /function importImageAsDocument\(image, name\)\s*\{\s*textPanel\?\.commit\(\)/);
+});
+
+test('typing in inspector fields suppresses drawing shortcuts and mobile text fields remain reachable', () => {
+  assert.match(main, /const editing=target instanceof HTMLInputElement\|\|target instanceof HTMLTextAreaElement\|\|target\?\.isContentEditable/);
+  assert.match(styles, /\.text-control textarea[^}]*resize:vertical/);
+  assert.match(styles, /@media\(max-width:820px\)\{\.text-section\{grid-column:1\/-1\}\}/);
+});
