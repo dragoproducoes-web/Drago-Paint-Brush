@@ -650,6 +650,7 @@ $('#clear-button').addEventListener('click', () => {
 });
 
 function replaceDocument(nextDocument, nextSurfaces = null) {
+  layerManager?.commitOpacityEdit();
   documentModel = nextDocument;
   rasterSurfaces = nextSurfaces ?? createDocumentRasterSurfaces(documentModel);
   canvas.width = documentModel.width;
@@ -670,7 +671,6 @@ function replaceDocument(nextDocument, nextSurfaces = null) {
   documentHistory = new DocumentHistory({ onChange:updateHistory });
   engine.history = documentHistory;
   layerManager.history = documentHistory;
-  layerManager.cancelOpacityEdit?.();
   renderDocument();
   layerPanel?.render();
   textPanel?.render();
