@@ -1,6 +1,6 @@
 # Drago Paint Studio Tools and Viewport Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Fix the drawing instrument and navigation controls in the existing Drago Paint Studio, and add a usable straight-line tool.
 
@@ -39,14 +39,14 @@
 - Produces: `DrawingEngine(canvas, { historyLimit, previewCanvas })`, `beginLine(point)`, `updateLine(point)`, and `endLine(point?)`.
 - The optional preview canvas mirrors document pixel dimensions and is cleared on line completion/cancellation. Final line is committed once to the main context and one history snapshot is pushed.
 
-- [ ] **Step 1: Write failing regression tests**:
+- [x] **Step 1: Write failing regression tests**:
   - Eraser with opacity 0.2 still uses `source-over`, white stroke, alpha 1.
   - Marker uses rounded caps/joins, width multiplier 1.5 and style alpha 0.82.
   - Line preview renders to the overlay, updates endpoints without adding history snapshots, clears on commit, and leaves exactly one undoable line in history.
-- [ ] **Step 2: Run `npm test` and verify the new assertions fail** for the current engine behavior.
-- [ ] **Step 3: Implement the smallest engine changes** to satisfy the tests. Make eraser alpha independent of brush opacity. Increase marker density/width. Add preview-context configuration and line commit behavior.
-- [ ] **Step 4: Run `npm test` and verify all engine and existing tests pass.**
-- [ ] **Step 5: Commit** as `fix: improve eraser marker and line engine`.
+- [x] **Step 2: Run `npm test` and verify the new assertions fail** for the current engine behavior.
+- [x] **Step 3: Implement the smallest engine changes** to satisfy the tests. Make eraser alpha independent of brush opacity. Increase marker density/width. Add preview-context configuration and line commit behavior.
+- [x] **Step 4: Run `npm test` and verify all engine and existing tests pass.**
+- [x] **Step 5: Commit** as `fix: improve eraser marker and line engine`.
 
 ### Task 2: Viewport scrolling and active-color presentation
 
@@ -64,12 +64,12 @@
 - The color well receives the selected HEX value via `--selected-color`; its visible surface displays that value while the native color input remains interactive.
 - The viewport has accessible, high-contrast 12px browser scrollbars in both axes.
 
-- [ ] **Step 1: Write failing viewport tests** for content larger than the viewport and content that fits.
-- [ ] **Step 2: Add UI contract tests** for the visible color well, scrollbar styling, and preview canvas markup.
-- [ ] **Step 3: Run the tests and verify the new assertions fail** on the current implementation.
-- [ ] **Step 4: Implement stage geometry, CSS scrollbar styling, and live color-well styling.**
-- [ ] **Step 5: Run `npm test` and verify all existing and new tests pass.**
-- [ ] **Step 6: Commit** as `fix: make canvas viewport scrollable and color visible`.
+- [x] **Step 1: Write failing viewport tests** for content larger than the viewport and content that fits.
+- [x] **Step 2: Add UI contract tests** for the visible color well, scrollbar styling, and preview canvas markup.
+- [x] **Step 3: Run the tests and verify the new assertions fail** on the current implementation.
+- [x] **Step 4: Implement stage geometry, CSS scrollbar styling, and live color-well styling.**
+- [x] **Step 5: Run `npm test` and verify all existing and new tests pass.**
+- [x] **Step 6: Commit** as `fix: make canvas viewport scrollable and color visible`.
 
 ### Task 3: Straight-line tool and pointer integration
 
@@ -84,11 +84,11 @@
 - Produces: a `data-tool="line"` tool button, active state/status label, line keyboard shortcut `L`, and pointer routing that previews during drag and commits on pointer release.
 - Line uses the current selected color, brush size, opacity and pressure at the start point. Pan/space-drag and eyedropper behavior remain unchanged.
 
-- [ ] **Step 1: Add failing UI contract assertions** for the Line tool, keyboard shortcut, and pointer routing.
-- [ ] **Step 2: Run the targeted test and verify it fails** because the current UI has no Line control or routing.
-- [ ] **Step 3: Add the tool button, overlay canvas, pointer routing, shortcut and completion status.**
-- [ ] **Step 4: Run `npm test` and JavaScript syntax checks.**
-- [ ] **Step 5: Commit** as `feat: add straight line drawing tool`.
+- [x] **Step 1: Add failing UI contract assertions** for the Line tool, keyboard shortcut, and pointer routing.
+- [x] **Step 2: Run the targeted test and verify it fails** because the current UI has no Line control or routing.
+- [x] **Step 3: Add the tool button, overlay canvas, pointer routing, shortcut and completion status.**
+- [x] **Step 4: Run `npm test` and JavaScript syntax checks.**
+- [x] **Step 5: Commit** as `feat: add straight line drawing tool`.
 
 ### Task 4: Documentation and offline cache version
 
@@ -96,10 +96,10 @@
 - Modify: `README.md`
 - Modify: `sw.js`
 
-- [ ] **Step 1: Document** the Line tool, full-opacity white eraser, and scroll behavior; bump the Service Worker cache from `v1` to `v2`.
-- [ ] **Step 2: Run the complete test suite and syntax checks.**
-- [ ] **Step 3: Review the full diff against `main` and inspect the updated file contents.**
-- [ ] **Step 4: Commit** as `docs: describe updated drawing tools and refresh offline cache`.
+- [x] **Step 1: Document** the Line tool, full-opacity white eraser, and scroll behavior; bump the Service Worker cache from `v1` to `v2`.
+- [x] **Step 2: Run the complete test suite and syntax checks.**
+- [x] **Step 3: Review the full diff against `main` and inspect the updated file contents.**
+- [x] **Step 4: Commit** as `docs: describe updated drawing tools and refresh offline cache`.
 
 ## Closing checks
 - Run `npm test` from a fresh process; expected: all tests pass with exit code 0.
