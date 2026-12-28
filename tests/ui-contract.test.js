@@ -56,3 +56,18 @@ test('canvas viewport remains a bounded scroll region at desktop widths', () => 
   assert.match(styles, /\.app-shell\s*\{[^}]*grid-template-rows:\s*68px\s+minmax\(0,1fr\)/s);
   assert.match(styles, /\.canvas-area\s*\{[^}]*grid-template-rows:\s*65px\s+minmax\(0,1fr\)\s+35px/s);
 });
+
+test('desktop document keeps a real vertical page scroll instead of clipping the application', () => {
+  assert.match(styles, /html,body\\s*\\{[^}]*overflow-y:\\s*auto/s);
+  assert.match(styles, /body\\s*\\{[^}]*overflow-y:\\s*auto/s);
+  assert.match(styles, /\\.app-shell\\s*\\{[^}]*min-height:\\s*100dvh/s);
+  assert.match(styles, /\\.app-shell\\s*\\{[^}]*height:\\s*auto/s);
+});
+
+test('canvas viewport explicitly preserves vertical and horizontal scrolling', () => {
+  const viewport = styles.match(/\\.canvas-viewport\\s*\\{([^}]*)\\}/)?.[1] ?? '';
+  assert.match(viewport, /overflow-x:\\s*auto/);
+  assert.match(viewport, /overflow-y:\\s*auto/);
+  assert.match(viewport, /scrollbar-gutter:\\s*stable/);
+  assert.match(styles, /\\.stage-inner\\s*\\{[^}]*align-items:\\s*flex-start/s);
+});
