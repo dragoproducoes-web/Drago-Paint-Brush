@@ -8,7 +8,8 @@ import { createDocumentRasterSurfaces } from './raster.js';
 import { DocumentHistory } from './history.js';
 import { composeDocument } from './compositor.js';
 import { drawTextLayer } from './text.js';
-import { getTextHandleAtPoint, hitTestTextLayer, transformTextLayer } from './text-geometry.js';
+import { hitTestTextLayer, transformTextLayer } from './text-geometry.js';
+import { resolveTextInteraction } from './text-interaction.js';
 import { createTextPanel } from './text-panel.js';
 import { LayerManager } from './layer-manager.js';
 import { createLayerPanel } from './layer-panel.js';
@@ -207,10 +208,6 @@ function setTool(tool) {
   if (tool !== 'eyedropper' && tool !== 'text') applyBrush();
   $$('.tool-button[data-tool]').forEach(button => button.classList.toggle('is-active', button.dataset.tool === tool));
   syncToolInspector();
-  if (tool === 'text') {
-    const selected = findLayer(documentModel, documentModel.selectedLayerId);
-    if (selected?.type === 'text' && selected.visible && !selected.locked) textPanel?.beginEdit();
-  }
   updateInfo();
   setStatus(`${toolLabels[tool]} selecionado`);
 }
@@ -379,27 +376,17 @@ layerPanel.render();
 
 function beginTextInteraction(point, event) {
   textPanel?.commit();
-  const selected = findLayer(documentModel, documentModel.selectedLayerId);
-  if (selected?.type === 'text' && selected.visible) {
-    const handle = getTextHandleAtPoint(point, selected, Math.max(7, 11 / state.zoom));
-    if (handle && !selected.locked) {
-      state.textTransform = {
-        layerId:selected.id, handle, startPoint:{x:point.x,y:point.y},
-        original:cloneTextLayer(selected), moved:false
-      };
-      state.activePointer = event.pointerId;
-      canvas.setPointerCapture?.(event.pointerId);
-      return;
-    }
-  }
+  const interaction = resolveTextInteraction(
+    point, documentModel.layers, documentModel.selectedLayerId, Math.max(7, 11 / state.zoom)
+  );
 
-  const hit = visibleTextAt(point);
-  if (hit) {
-    documentModel.selectedLayerId = hit.id;
-    if (!hit.locked) {
+  if (interaction) {
+    const layer = interaction.layer;
+    documentModel.selectedLayerId = layer.id;
+    if (!layer.locked) {
       state.textTransform = {
-        layerId:hit.id, handle:'move', startPoint:{x:point.x,y:point.y},
-        original:cloneTextLayer(hit), moved:false
+        layerId:layer.id, handle:interaction.handle, startPoint:{x:point.x,y:point.y},
+        original:cloneTextLayer(layer), moved:false
       };
       state.activePointer = event.pointerId;
       canvas.setPointerCapture?.(event.pointerId);
@@ -436,6 +423,27 @@ function beginTextInteraction(point, event) {
   layerPanel?.render();
   textPanel?.render();
   syncToolInspector();
+}
+
+function textCursorAtPoint(point) {
+  const interaction = resolveTextInteraction(
+    point, documentModel.layers, documentModel.selectedLayerId, Math.max(7, 11 / state.zoom)
+  );
+  if (!interaction) return 'crosshair';
+  if (interaction.layer.locked) return 'not-allowed';
+  const cursors = {
+    move:'move',
+    rotate:'grab',
+    left:'ew-resize',
+    right:'ew-resize',
+    top:'ns-resize',
+    bottom:'ns-resize',
+    'top-left':'nwse-resize',
+    'bottom-right':'nwse-resize',
+    'top-right':'nesw-resize',
+    'bottom-left':'nesw-resize'
+  };
+  return cursors[interaction.handle] ?? 'move';
 }
 
 function updateTextCreation(point) {
@@ -526,8 +534,6 @@ function finishTextInteraction(cancel = false) {
       else if (transform.moved && JSON.stringify(transform.original) !== JSON.stringify(after)) {
         pushTextCommand('Transformar texto', transform.layerId, transform.original, after);
         scheduleAutosave();
-      } else if (!cancel && !transform.moved && transform.handle === 'move' && state.tool === 'text') {
-        textPanel?.beginEdit();
       }
     }
     renderDocument();
@@ -603,6 +609,8 @@ canvas.addEventListener('pointermove', event => {
     else if (state.textTransform) updateTextTransform(point);
     else if (state.tool === 'line') engine.updateLine(point);
     else engine.extendStroke(point);
+  } else if (state.tool === 'text' && point) {
+    canvas.style.cursor = textCursorAtPoint(point);
   }
 });
 
@@ -610,9 +618,11 @@ canvas.addEventListener('pointerup', event => finishPointer(event, false));
 canvas.addEventListener('pointercancel', event => finishPointer(event, true));
 canvas.addEventListener('lostpointercapture', event => finishPointer(event, true));
 canvas.addEventListener('dblclick', event => {
+  if (state.tool !== 'text') return;
   const point = canvasPoint(event);
   const layer = point ? visibleTextAt(point) : null;
-  if (!layer) return;
+  if (!layer || layer.locked) return;
+  event.preventDefault();
   textPanel?.commit();
   documentModel.selectedLayerId = layer.id;
   renderDocument();
