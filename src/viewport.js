@@ -19,3 +19,17 @@ export function clampZoom(value) {
   if(!Number.isFinite(zoom))return 1;
   return Math.min(4,Math.max(.15,zoom));
 }
+
+export function canvasStageSize(contentWidth, contentHeight, viewportWidth, viewportHeight, margin = 46) {
+  const safe = (value, fallback) => Number.isFinite(value) && value > 0 ? value : fallback;
+  const width = safe(contentWidth, 1);
+  const height = safe(contentHeight, 1);
+  const viewWidth = safe(viewportWidth, 1);
+  const viewHeight = safe(viewportHeight, 1);
+  const safeMargin = Number.isFinite(margin) ? Math.max(0, margin) : 46;
+
+  return {
+    width: Math.max(viewWidth, Math.ceil(width + safeMargin * 2)),
+    height: Math.max(viewHeight, Math.ceil(height + safeMargin * 2))
+  };
+}
