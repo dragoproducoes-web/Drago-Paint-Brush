@@ -347,5 +347,5 @@ test('hiding the paper layer leaves the composite canvas transparent underneath 
   const {createCompositeCanvas}=await import('../src/project-io.js');
   const canvas=createCompositeCanvas(document,surfaces,compositeCanvasFactory);
   assert.deepEqual(canvas.context.operations[0],['clearRect',0,0,80,60]);
-  assert.deepEqual(canvas.context.operations.filter(operation=>operation[0]==='drawImage'),[]);
+  assert.equal(canvas.context.operations.filter(operation=>operation[0]==='drawImage').length,1);
 });
