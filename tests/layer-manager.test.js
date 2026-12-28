@@ -198,3 +198,41 @@ test('layer mutations emit a change event to refresh the visible compositor and 
   manager.rename('new-1','Linha');
   assert.equal(changes(),2);
 });
+
+
+test('opacity slider previews continuously but creates one shared history entry on commit',()=>{
+  const {doc,history,manager}=harness();
+  const id=doc.layers[1].id;
+  assert.equal(manager.beginOpacityEdit(id),true);
+  assert.equal(manager.previewOpacity(id,.7),true);
+  assert.equal(manager.previewOpacity(id,.35),true);
+  assert.equal(doc.layers[1].opacity,.35);
+  assert.equal(history.canUndo,false);
+  assert.equal(manager.commitOpacityEdit(id),true);
+  assert.equal(history.canUndo,true);
+  history.undo();
+  assert.equal(doc.layers[1].opacity,1);
+  history.redo();
+  assert.equal(doc.layers[1].opacity,.35);
+});
+
+test('switching layers commits the pending opacity drag before selecting',()=>{
+  const {doc,history,manager}=harness();
+  const id=doc.layers[1].id;
+  manager.beginOpacityEdit(id);
+  manager.previewOpacity(id,.5);
+  assert.equal(manager.selectLayer(doc.layers[0].id),true);
+  assert.equal(history.canUndo,true);
+  history.undo();
+  assert.equal(doc.layers[1].opacity,1);
+});
+
+test('cancel opacity drag restores the original value without history',()=>{
+  const {doc,history,manager}=harness();
+  const id=doc.layers[1].id;
+  manager.beginOpacityEdit(id);
+  manager.previewOpacity(id,.2);
+  assert.equal(manager.cancelOpacityEdit(),true);
+  assert.equal(doc.layers[1].opacity,1);
+  assert.equal(history.canUndo,false);
+});
