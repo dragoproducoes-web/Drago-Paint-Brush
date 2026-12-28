@@ -1,5 +1,5 @@
 name: Deploy Drago Paint Studio to GitHub Pages
-# Rebuild the isolated /preview/ app from the latest tested feature branch.
+# Rebuild /preview/ from the tested branch with page-level and canvas-level vertical scrolling (2026-12-28).
 
 on:
   push:
