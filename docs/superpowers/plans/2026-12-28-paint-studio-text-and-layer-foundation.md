@@ -108,13 +108,14 @@
 **Interfaces:**
 - `createRasterSurface(width, height, canvasFactory) -> { canvas, context }`
 - `cloneRasterSurface(sourceSurface, canvasFactory) -> { canvas, context }`
+- `createDocumentRasterSurfaces(document, canvasFactory) -> Map<layerId, { canvas, context }>` creates transparent surfaces for paint layers and fills descriptors marked as the white paper/background with opaque white.
 - `composeDocument(document, rasterSurfaces, targetContext, renderTextLayer) -> void`
 - `rasterSurfaces` is a `Map<layerId, { canvas, context }>`; text rendering is dispatched through the supplied renderer.
 - The compositor clears the target, then paints visible layers bottom-to-top with per-layer opacity. Unsupported future blend modes/masks remain absent; the compositor keeps one isolated per-layer operation boundary for them.
 
 - [ ] **Step 1: Write failing raster/compositor tests.** Verify transparent new surfaces, exact document dimensions, clone independence, hidden-layer omission, bottom-to-top order, per-layer opacity, and correct raster/text renderer dispatch using fake canvas contexts.
 - [ ] **Step 2: Run `node --test tests/raster.test.js tests/compositor.test.js`.** Expected: missing-module failures.
-- [ ] **Step 3: Implement raster surfaces and composition.** Use regular HTML canvas elements rather than requiring `OffscreenCanvas`. The white paper layer is explicitly filled white at document creation; all paint surfaces begin transparent.
+- [ ] **Step 3: Implement raster surfaces and composition.** Use regular HTML canvas elements rather than requiring `OffscreenCanvas`. Mark the bottom paper descriptor explicitly as the required background role/color so `createDocumentRasterSurfaces` fills it opaque white; all editable paint surfaces begin transparent.
 - [ ] **Step 4: Re-run the two test files.** Expected: all surface and compositor tests pass.
 - [ ] **Step 5: Commit Task 2.**
 
@@ -185,8 +186,8 @@
 
 **Files:**
 - Modify: `src/main.js`
-- Modify: `src/index.html` (or root `index.html` — use the repository's actual root file)
-- Modify: `src/styles.css` (or root `styles.css` — use the repository's actual root file)
+- Modify: `index.html`
+- Modify: `styles.css`
 - Test: `tests/app-contract.test.js`
 - Test: `tests/text-geometry.test.js`
 
@@ -206,8 +207,8 @@
 
 **Files:**
 - Create: `src/text-panel.js`
-- Modify: root `index.html`
-- Modify: root `styles.css`
+- Modify: `index.html`
+- Modify: `styles.css`
 - Modify: `src/main.js`
 - Test: `tests/app-contract.test.js`
 - Test: `tests/text.test.js`
@@ -228,8 +229,8 @@
 
 **Files:**
 - Create: `src/layer-panel.js`
-- Modify: root `index.html`
-- Modify: root `styles.css`
+- Modify: `index.html`
+- Modify: `styles.css`
 - Modify: `src/main.js`
 - Modify: `src/document.js` only when tests require a missing invariant
 - Test: `tests/document.test.js`
@@ -242,7 +243,7 @@
 
 - [ ] **Step 1: Write failing layer UI and operation tests.** Verify add/select/rename/duplicate/reorder/visibility/lock/opacity/delete, selected-layer fallback after deletion, inability to delete the required paper layer, and refusal to paint into locked layers.
 - [ ] **Step 2: Run targeted tests.** Expected: failures for absent panel and any missing model operation.
-- [ ] **Step 3: Implement the layer panel.** Use accessible buttons and labels; keep each layer row compact, with an explicit active state and visible type distinction.
+- [ ] **Step 3: Implement the layer panel.** Use accessible buttons and labels; keep each layer row compact, with an explicit active state and visible type distinction. Duplicating a raster layer must clone its pixels; deleting/reordering/undoing a raster layer must preserve or restore its matching runtime surface.
 - [ ] **Step 4: Route every layer mutation through the document model and global command history.** When deleting or locking the active paint layer, choose the next eligible unlocked raster layer; if none exists, create one above the current selection.
 - [ ] **Step 5: Verify tests and responsive layout contracts.** Expected: all operations are undoable and no operation changes the wrong layer.
 - [ ] **Step 6: Commit Task 8.**
@@ -295,8 +296,8 @@
 ### Task 11: Keyboard, responsive inspector, accessibility, and offline shell
 
 **Files:**
-- Modify: root `index.html`
-- Modify: root `styles.css`
+- Modify: `index.html`
+- Modify: `styles.css`
 - Modify: `src/main.js`
 - Modify: `sw.js`
 - Modify: `README.md`
