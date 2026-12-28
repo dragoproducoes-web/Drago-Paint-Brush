@@ -43,3 +43,16 @@ test('mobile layout restores document scrolling instead of forcing the desktop v
   assert.match(mobile, /\.app-shell\{[^}]*height:auto/);
   assert.match(mobile, /\.app-shell\{[^}]*min-height:100dvh/);
 });
+
+test('desktop app shell is height-constrained so the canvas viewport can own overflow', () => {
+  assert.match(styles, /\.app-shell\s*\{[^}]*height:\s*100vh/s);
+  assert.match(styles, /\.app-shell\s*\{[^}]*height:\s*100dvh/s);
+  assert.match(styles, /\.workbench\s*\{[^}]*min-height:\s*0/s);
+  assert.match(styles, /\.canvas-area\s*\{[^}]*min-height:\s*0/s);
+  assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow:\s*auto/s);
+});
+
+test('canvas viewport remains a bounded scroll region at desktop widths', () => {
+  assert.match(styles, /\.app-shell\s*\{[^}]*grid-template-rows:\s*68px\s+minmax\(0,1fr\)/s);
+  assert.match(styles, /\.canvas-area\s*\{[^}]*grid-template-rows:\s*65px\s+minmax\(0,1fr\)\s+35px/s);
+});
