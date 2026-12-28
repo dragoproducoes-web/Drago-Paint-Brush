@@ -286,7 +286,7 @@ test('text controls are placed immediately after the layer manager and before br
   const text = markup.indexOf('id="text-inspector"');
   const brush = markup.indexOf('settings-section"');
   assert.ok(layers >= 0 && text > layers && brush > text);
-  assert.match(markup, /Clique na tela para criar uma caixa de texto/);
+  assert.match(markup, /Clique para selecionar o texto como objeto/);
 });
 
 
