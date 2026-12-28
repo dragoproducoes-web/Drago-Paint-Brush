@@ -507,8 +507,11 @@ canvas.addEventListener('dblclick', event => {
   const point = canvasPoint(event);
   const layer = point ? visibleTextAt(point) : null;
   if (!layer) return;
+  textPanel?.commit();
   documentModel.selectedLayerId = layer.id;
   renderDocument();
+  textPanel?.render();
+  textPanel?.beginEdit();
   window.dispatchEvent(new CustomEvent('drago:text-edit-request', {detail:{layerId:layer.id}}));
 });
 canvas.addEventListener('contextmenu', event => event.preventDefault());
