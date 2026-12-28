@@ -64,9 +64,9 @@ test('side handles resize and reflow the frame without changing font size', () =
 
 test('corner handles scale the frame and font proportionally around the opposite corner', () => {
   const scaled = transformTextLayer(base, 'bottom-right', { x: 300, y: 180 }, { x: 400, y: 230 });
-  assert.equal(scaled.width, 300);
-  assert.equal(scaled.height, 150);
-  assert.equal(scaled.fontSize, 60);
+  assert.ok(Math.abs(scaled.width - 300) < 1e-9);
+  assert.ok(Math.abs(scaled.height - 150) < 1e-9);
+  assert.ok(Math.abs(scaled.fontSize - 60) < 1e-9);
   assert.equal(scaled.x, 100);
   assert.equal(scaled.y, 80);
 });
