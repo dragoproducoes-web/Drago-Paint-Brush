@@ -113,12 +113,14 @@ export function normalizeTextLayer(input = {}, documentWidth = 1400, documentHei
   const height = clamp(finiteOr(input.height, 160), 1, heightLimit);
   const x = clamp(finiteOr(input.x, 0), 0, Math.max(0, widthLimit - width));
   const y = clamp(finiteOr(input.y, 0), 0, Math.max(0, heightLimit - height));
-  const fontSize = clamp(finiteOr(input.fontSize, DEFAULT_STYLE.fontSize), 1, 2048);
+  const requestedFontSize = finiteOr(input.fontSize, DEFAULT_STYLE.fontSize);
+  const fontSize = clamp(requestedFontSize > 0 ? requestedFontSize : DEFAULT_STYLE.fontSize, 1, 2048);
   const fontWeight = Number.isInteger(Number(input.fontWeight))
     && Number(input.fontWeight) >= 100 && Number(input.fontWeight) <= 900
     ? Number(input.fontWeight)
     : DEFAULT_STYLE.fontWeight;
-  const lineHeight = clamp(finiteOr(input.lineHeight, DEFAULT_STYLE.lineHeight), 0.5, 4);
+  const requestedLineHeight = finiteOr(input.lineHeight, DEFAULT_STYLE.lineHeight);
+  const lineHeight = clamp(requestedLineHeight >= 0.5 ? requestedLineHeight : DEFAULT_STYLE.lineHeight, 0.5, 4);
   const opacity = Number.isFinite(input.opacity) && input.opacity >= 0 && input.opacity <= 1
     ? input.opacity
     : DEFAULT_STYLE.opacity;
