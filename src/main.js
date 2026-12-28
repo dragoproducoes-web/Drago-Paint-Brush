@@ -526,6 +526,7 @@ function finishTextInteraction(cancel = false) {
     textPanel?.render();
     updateHistory();
   }
+  syncToolInspector();
 }
 
 function finishPointer(event, cancel = event.type === 'pointercancel') {
