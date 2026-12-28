@@ -198,7 +198,7 @@ test('layer commands share document history and keep raster canvas surfaces undo
   assert.ok(main.includes("import { LayerManager } from './layer-manager.js'"));
   assert.ok(main.includes("import { createLayerPanel } from './layer-panel.js'"));
   assert.ok(main.includes('new LayerManager({'));
-  assert.ok(main.includes('layerManager.history=documentHistory'));
+  assert.ok(main.includes('layerManager.history = documentHistory'));
   assert.ok(main.includes("case 'duplicate':"));
   assert.ok(main.includes("case 'preview-opacity':"));
   assert.ok(main.includes("case 'commit-opacity':"));
