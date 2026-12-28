@@ -81,7 +81,7 @@ test('canvas viewport explicitly preserves vertical and horizontal scrolling', (
 });
 
 test('scrolling layout changes invalidate the previous offline cache', () => {
-  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v8['"]/);
+  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v9['"]/);
 });
 
 test('desktop canvas viewport stays bounded by the browser window while the inspector can extend the page', () => {
