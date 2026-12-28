@@ -27,6 +27,7 @@ class FakeControl {
 class FakeRoot extends FakeControl {
   constructor() {
     super();
+    this.dataset = {};
     this.controls = new Map([
       ['#text-content', new FakeControl()],
       ['#text-font-family', new FakeControl()],
@@ -202,4 +203,15 @@ test('leaving the text inspector commits one pending edit session', () => {
   assert.equal(events.find(event => event[0] === 'commit')[3].text, 'Alterado antes de sair');
   assert.equal(editor.commit(), false);
   assert.equal(events.filter(event => event[0] === 'commit').length, 1);
+});
+
+
+test('keeps the content editor closed in object mode and opens it only on explicit edit', () => {
+  const { root,panel } = createHarness();
+  panel.render();
+  assert.equal(root.dataset.editing, 'false');
+  panel.beginEdit();
+  assert.equal(root.dataset.editing, 'true');
+  panel.commit();
+  assert.equal(root.dataset.editing, 'false');
 });
