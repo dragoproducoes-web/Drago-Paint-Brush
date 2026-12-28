@@ -106,7 +106,8 @@ test('updates selected layer opacity from the range control',()=>{
   const input=target('', 'paint',{layerOpacity:'true'});
   input.value='35';
   h.root.dispatch('input',input);
-  assert.deepEqual(h.commands,[['set-opacity',{layerId:'paint',opacity:.35}]]);
+  h.root.dispatch('change',input);
+  assert.deepEqual(h.commands,[['preview-opacity',{layerId:'paint',opacity:.35}],['commit-opacity',{layerId:'paint'}]]);
 });
 
 test('disables structural controls for the required background layer',()=>{
