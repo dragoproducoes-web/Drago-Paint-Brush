@@ -633,13 +633,10 @@ canvas.addEventListener('dblclick', event => {
 });
 canvas.addEventListener('contextmenu', event => event.preventDefault());
 
+// The left tool rail is the single source of tool selection; preset markup was removed.
 $('#tool-rail').addEventListener('click', event => {
   const button = event.target.closest('[data-tool]');
   if (button) setTool(button.dataset.tool);
-});
-$('#brush-presets').addEventListener('click', event => {
-  const button = event.target.closest('[data-preset]');
-  if (button) setTool(button.dataset.preset);
 });
 $('#brush-size').addEventListener('input', event => {
   state.size = Number(event.target.value);

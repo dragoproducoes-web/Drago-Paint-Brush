@@ -81,7 +81,7 @@ test('canvas viewport explicitly preserves vertical and horizontal scrolling', (
 });
 
 test('scrolling layout changes invalidate the previous offline cache', () => {
-  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v9['"]/);
+  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v10['"]/);
 });
 
 test('desktop canvas viewport stays bounded by the browser window while the inspector can extend the page', () => {
@@ -256,7 +256,7 @@ test('offline app shell caches every module imported by the layered editor', () 
   ]) {
     assert.ok(serviceWorker.includes(path), 'Missing offline cache entry: ' + path);
   }
-  assert.match(serviceWorker, /drago-paint-studio-v9/);
+  assert.match(serviceWorker, /drago-paint-studio-v10/);
 });
 
 test('native document workflow no longer exposes the flattened-canvas engine bridge', () => {
@@ -333,4 +333,12 @@ test('content editor is hidden in object mode while typography settings remain a
   assert.match(textPanelSource, /root\.dataset\.editing = 'true'/);
   assert.match(textPanelSource, /root\.dataset\.editing = 'false'/);
   assert.match(markup, /dê duplo clique para editar o conteúdo/);
+});
+
+test('canvas startup does not bind events to the removed legacy brush preset container', () => {
+  assert.doesNotMatch(markup, /id="brush-presets"/);
+  assert.doesNotMatch(main, /\$\('#brush-presets'\)\.addEventListener/);
+  assert.match(main, /\$\('#zoom-in'\)\.addEventListener/);
+  assert.match(main, /\$\('#zoom-out'\)\.addEventListener/);
+  assert.match(main, /viewport\.addEventListener\('wheel'/);
 });
