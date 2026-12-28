@@ -1,6 +1,6 @@
 import { DrawingEngine } from './engine.js';
 import { sanitizeFilename } from './core.js';
-import { clampZoom, pointerToCanvasPoint, zoomScrollOffset, canvasStageSize, scrollViewportByWheel } from './viewport.js';
+import { clampZoom, pointerToCanvasPoint, zoomScrollOffset, canvasStageSize } from './viewport.js';
 import { createAutosaveRecord, ProjectStore } from './storage.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -16,7 +16,7 @@ const toolLabels = { brush:'Pincel', pencil:'Lápis', marker:'Marcador', charcoa
 const state = {
   tool:'brush', lastPaintTool:'brush', size:24, opacity:.9, smoothing:.18,
   color:'#20242c', pressure:true, zoom:1, spaceDown:false, activePointer:null,
-  pan:null, projectName:'Sem título', autoFit:false, autosaveTimer:null, saving:false, saveAgain:false
+  pan:null, projectName:'Sem título', autoFit:true, autosaveTimer:null, saving:false, saveAgain:false
 };
 
 function setStatus(message) { $('#status-message').textContent = message; }
@@ -210,7 +210,7 @@ $('#clear-button').addEventListener('click', () => {
 function newDocument() {
   if (!window.confirm('Criar uma nova tela? O desenho atual será substituído.')) return;
   engine.setDocumentSize(1400,900); state.projectName='Sem título';
-  updateHistory(); state.zoom=1; state.autoFit=false; syncCanvasDisplay(); setStatus('Novo documento criado'); scheduleAutosave();
+  updateHistory(); syncCanvasDisplay(); fitToViewport(); setStatus('Novo documento criado'); scheduleAutosave();
 }
 $('#new-button').addEventListener('click', newDocument);
 function loadImage(file) {
@@ -226,7 +226,7 @@ async function restoreAutosave() {
   if (!record?.blob) return;
   try {
     const image = await loadImage(record.blob), dimensions = engine.drawImage(image);
-    state.projectName='Recuperado'; state.zoom=1; state.autoFit=false; syncCanvasDisplay(); updateHistory();
+    state.projectName='Recuperado'; syncCanvasDisplay(); fitToViewport(); updateHistory();
     setStatus(`Desenho recuperado · ${dimensions.width} × ${dimensions.height} px`);
   } catch { setStatus('Não foi possível recuperar o último desenho'); }
 }
@@ -253,10 +253,8 @@ $('#zoom-in').addEventListener('click',()=>setZoom(state.zoom*1.2));
 $('#zoom-out').addEventListener('click',()=>setZoom(state.zoom/1.2));
 $('#zoom-value').addEventListener('click',fitToViewport);
 viewport.addEventListener('wheel',event=>{
-  if (event.ctrlKey||event.metaKey) {
-    event.preventDefault(); setZoom(state.zoom*(event.deltaY<0?1.08:1/1.08),event); return;
-  }
-  if (scrollViewportByWheel(viewport,event.deltaX,event.deltaY,event.deltaMode)) event.preventDefault();
+  if (!(event.ctrlKey||event.metaKey)) return;
+  event.preventDefault(); setZoom(state.zoom*(event.deltaY<0?1.08:1/1.08),event);
 },{passive:false});
 window.addEventListener('keydown',event=>{
   const target=event.target, editing=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target?.isContentEditable;
@@ -283,9 +281,9 @@ window.addEventListener('blur',()=>{
   state.pan=null;canvas.style.cursor='crosshair';
 });
 engine.setBrush({tool:state.tool,size:state.size,opacity:state.opacity,smoothing:state.smoothing,color:state.color,pressure:state.pressure});
-state.zoom=1; state.autoFit=false; syncCanvasDisplay(); restoreAutosave();
+syncCanvasDisplay(); requestAnimationFrame(fitToViewport); restoreAutosave();
 if('ResizeObserver'in window){
-  const observer=new ResizeObserver(()=>{if(state.autoFit)fitToViewport();else syncCanvasDisplay();});observer.observe(viewport);
+  const observer=new ResizeObserver(()=>{if(state.autoFit)fitToViewport();});observer.observe(viewport);
 }
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
