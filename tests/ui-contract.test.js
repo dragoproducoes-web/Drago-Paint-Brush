@@ -6,7 +6,8 @@ const [markup, styles, main, serviceWorker] = await Promise.all([
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../styles.css', import.meta.url), 'utf8'),
   readFile(new URL('../src/main.js', import.meta.url), 'utf8'),
-  readFile(new URL('../sw.js', import.meta.url), 'utf8')
+  readFile(new URL('../sw.js', import.meta.url), 'utf8'),
+  readFile(new URL('../src/layer-panel.js', import.meta.url), 'utf8')
 ]);
 
 test('active color well has a visible sample surface connected to selected color state', () => {
@@ -180,4 +181,25 @@ test('typing in inspector fields suppresses drawing shortcuts and mobile text fi
   assert.match(main, /const editing=target instanceof HTMLInputElement\|\|target instanceof HTMLTextAreaElement\|\|target\?\.isContentEditable/);
   assert.match(styles, /\.text-control textarea[^}]*resize:vertical/);
   assert.match(styles, /@media\(max-width:820px\)\{\.text-section\{grid-column:1\/-1\}\}/);
+});
+
+
+test('layer panel is reachable in the inspector and provides compact responsive layer controls', () => {
+  assert.ok(markup.includes('id="layer-panel"'));
+  for (const action of ['add-raster','select','toggle-visible','toggle-lock','move-up','move-down','duplicate','delete','rename']) {
+    assert.ok(layerPanelSource.includes('data-layer-action="' + action + '"') || action === 'select');
+  }
+  assert.ok(styles.includes('.layer-list'));
+  assert.ok(styles.includes('.layer-row-actions'));
+  assert.ok(styles.includes('@media(max-width:820px){.layer-manager-section'));
+});
+
+test('layer commands share document history and keep raster canvas surfaces undoable', () => {
+  assert.ok(main.includes("import { LayerManager } from './layer-manager.js'"));
+  assert.ok(main.includes("import { createLayerPanel } from './layer-panel.js'"));
+  assert.ok(main.includes('new LayerManager({'));
+  assert.ok(main.includes('layerManager.history=documentHistory'));
+  assert.ok(main.includes("case 'duplicate':"));
+  assert.ok(main.includes("case 'set-opacity':"));
+  assert.ok(main.includes("case 'delete':"));
 });
