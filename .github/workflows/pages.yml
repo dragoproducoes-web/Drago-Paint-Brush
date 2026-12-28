@@ -2,7 +2,7 @@ name: Deploy Drago Paint Studio to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/paint-studio-text-layer-engine]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - name: Check out feature preview
         uses: actions/checkout@v4
         with:
-          ref: feat/paint-studio-tools-and-viewport
+          ref: feat/paint-studio-text-layer-engine
           path: preview-source
 
       - name: Prepare production and preview artifacts
