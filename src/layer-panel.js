@@ -126,7 +126,13 @@ export function createLayerPanel({
     const opacity = Number(control.value) / 100;
     const output = root.querySelector('#layer-opacity-value');
     if (output) output.textContent = Math.round(opacity * 100) + '%';
-    executeLayerCommand('set-opacity', {layerId:control.dataset.layerId,opacity});
+    executeLayerCommand('preview-opacity', {layerId:control.dataset.layerId,opacity});
+  });
+
+  root.addEventListener('change', event => {
+    const control = event.target?.closest?.('[data-layer-opacity]');
+    if (!control) return;
+    executeLayerCommand('commit-opacity', {layerId:control.dataset.layerId});
   });
 
   return { render };
