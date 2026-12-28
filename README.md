@@ -53,6 +53,8 @@ npm test
 
 O workflow `.github/workflows/pages.yml` publica o aplicativo via GitHub Pages quando há push em `main`. Esta branch de desenvolvimento não altera o site publicado; a versão online só muda depois que as alterações forem integradas à `main`.
 
-**Nota sobre a borracha:** esta versão trabalha sobre papel branco opaco; a borracha restaura branco sólido e ignora o controle de opacidade. Apagar para transparência ou recuperar pixels de uma imagem importada depende de camadas e fica para uma etapa futura.\n\n## Ainda não incluído
+**Nota sobre a borracha:** esta versão trabalha sobre papel branco opaco; a borracha restaura branco sólido e ignora o controle de opacidade. Apagar para transparência ou recuperar pixels de uma imagem importada depende de camadas e fica para uma etapa futura.
+
+## Ainda não incluído
 
 Camadas, máscaras, modos de mesclagem, ferramentas vetoriais, filtros, gerenciamento ICC, PSD/ORA, animação, pixel art e simulação física de pigmentos são etapas futuras. Não aparecem como recursos ativos nesta versão.
