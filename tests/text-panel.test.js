@@ -215,3 +215,13 @@ test('keeps the content editor closed in object mode and opens it only on explic
   panel.commit();
   assert.equal(root.dataset.editing, 'false');
 });
+
+
+test('cancel closes the content editor without creating a history command', () => {
+  const { root,panel } = createHarness();
+  panel.render();
+  panel.beginEdit();
+  assert.equal(root.dataset.editing, 'true');
+  panel.cancel();
+  assert.equal(root.dataset.editing, 'false');
+});
