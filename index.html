@@ -62,12 +62,12 @@
         </section>
         <section class="inspector-section text-tool-help" id="text-tool-help" hidden aria-label="Ferramenta de texto">
           <div class="section-heading"><span>FERRAMENTA DE TEXTO</span><span class="section-note">OBJETO EDITÁVEL</span></div>
-          <p class="text-tool-instruction">Clique na tela para criar uma caixa de texto. Arraste para definir sua área; depois edite o conteúdo e a tipografia aqui.</p>
+          <p class="text-tool-instruction">Clique para selecionar o texto como objeto. Arraste para mover ou redimensionar; dê duplo clique para editar o conteúdo. Ajuste a tipografia no painel.</p>
         </section>
         <section class="inspector-section text-section" id="text-inspector" hidden aria-label="Propriedades do texto">
           <div class="section-heading"><span>TIPOGRAFIA</span><span class="section-note">OBJETO EDITÁVEL</span></div>
           <div class="text-editor-fields">
-            <label class="text-control text-control-wide" for="text-content"><span>Conteúdo</span><textarea id="text-content" rows="4" maxlength="100000" placeholder="Digite seu texto"></textarea></label>
+            <label class="text-control text-control-wide text-content-control" for="text-content"><span>Conteúdo</span><textarea id="text-content" rows="4" maxlength="100000" placeholder="Digite seu texto"></textarea></label>
             <label class="text-control text-control-wide" for="text-font-family"><span>Família tipográfica</span><input id="text-font-family" type="text" list="text-font-families" value="Arial, sans-serif" autocomplete="off"><datalist id="text-font-families"><option value="Arial, sans-serif"></option><option value="Helvetica, sans-serif"></option><option value="Georgia, serif"></option><option value="Times New Roman, serif"></option><option value="Verdana, sans-serif"></option><option value="Trebuchet MS, sans-serif"></option><option value="Courier New, monospace"></option><option value="ui-monospace, monospace"></option><option value="system-ui, sans-serif"></option></datalist></label>
             <div class="text-properties-grid">
               <label class="text-control" for="text-font-size"><span>Tamanho (px)</span><input id="text-font-size" type="number" min="1" max="2048" step="1" value="48"></label>
@@ -79,7 +79,7 @@
             </div>
             <label class="text-italic-row" for="text-italic"><input id="text-italic" type="checkbox"><span>Itálico</span></label>
             <div class="text-edit-actions"><button class="text-action-cancel" id="text-cancel" type="button">Cancelar</button><button class="text-action-apply" id="text-commit" type="button">Aplicar edição</button></div>
-            <small class="text-editor-note">As alterações são pré-visualizadas na tela. Ctrl+Z continua reservado ao histórico quando o foco estiver fora destes campos.</small>
+            <small class="text-editor-note">As alterações são pré-visualizadas na tela. Ctrl+Z desfaz a última ação do documento, mesmo durante a edição destes campos.</small>
           </div>
         </section>
 
