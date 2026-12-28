@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111317">
+  <meta name="description" content="Drago Paint Studio — um ateliê digital de desenho e pintura. Offline e local.">
+  <title>Drago Paint Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Drago Paint Studio início">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M7 30.5 28.8 8.7a4.1 4.1 0 0 1 5.8 5.8L12.8 36.3 5 38l2-7.5Z" fill="currentColor"/><path d="m25.4 12.1 5.8 5.8M8 30l5.8 5.8" stroke="#14161a" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="brand-text"><strong>DRAGO</strong><span>PAINT STUDIO</span></span>
+      </a>
+      <div class="topbar-divider"></div>
+      <div class="document-heading"><span class="document-dot"></span><span id="document-title">Sem título</span><span class="document-kind">DOCUMENTO LOCAL</span></div>
+      <div class="topbar-actions">
+        <button class="button button-quiet" id="new-button" type="button" title="Novo documento (Ctrl+N)"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg><span>Novo</span></button>
+        <button class="button button-quiet" id="open-button" type="button" title="Abrir imagem"><svg viewBox="0 0 20 20"><path d="M3 6.5h5l1.5 2H17v7.8H3zM3 6.5V4.7h5l1.5 1.8"/></svg><span>Abrir</span></button>
+        <input id="image-input" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        <button class="button button-primary" id="export-button" type="button" title="Exportar como PNG"><svg viewBox="0 0 20 20"><path d="M10 2.8v9.5m-3.6-3.6 3.6 3.6 3.6-3.6M3.5 15.2v2h13v-2"/></svg><span>Exportar PNG</span></button>
+      </div>
+    </header>
+    <main class="workbench">
+      <aside class="tool-rail" id="tool-rail" aria-label="Ferramentas de desenho">
+        <div class="rail-group-label">PINTURA</div>
+        <button class="tool-button is-active" type="button" data-tool="brush" aria-label="Pincel" title="Pincel (B)"><svg viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M4 20c3.1-.1 5.5-1.2 6.8-3.1l8.7-8.7a2.8 2.8 0 0 0-4-4l-8.7 8.7C4.9 14.8 4 17 4 20Z"/></svg></button>
+        <button class="tool-button" type="button" data-tool="pencil" aria-label="Lápis" title="Lápis (P)"><svg viewBox="0 0 24 24"><path d="m4 20 4.4-.9L20 7.5 16.5 4 4.9 15.6 4 20Z M14.7 5.8l3.5 3.5"/></svg></button>
+        <button class="tool-button" type="button" data-tool="marker" aria-label="Marcador" title="Marcador (M)"><svg viewBox="0 0 24 24"><path d="m5 16 10.8-10.8a2.6 2.6 0 0 1 3.7 3.7L8.7 19.7 4 20l1-4Z M13.8 7.2l3.6 3.6M4.8 20h7"/></svg></button>
+        <button class="tool-button" type="button" data-tool="charcoal" aria-label="Carvão" title="Carvão (C)"><svg viewBox="0 0 24 24"><path d="m7 4 13 13-5 4L3 9l4-5Z M9.5 6.5l8 8M6 11l8 8"/></svg></button>
+        <button class="tool-button" type="button" data-tool="eraser" aria-label="Borracha" title="Borracha (E)"><svg viewBox="0 0 24 24"><path d="m4 14 9.8-9.8a2.5 2.5 0 0 1 3.5 0l3.2 3.2a2.5 2.5 0 0 1 0 3.5L11 21H7l-3-3a2.8 2.8 0 0 1 0-4Z M8 10l7 7M11 21h9"/></svg></button>
+        <div class="rail-separator"></div><div class="rail-group-label">APOIO</div>
+        <button class="tool-button" type="button" data-tool="eyedropper" aria-label="Conta-gotas" title="Conta-gotas (I)"><svg viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M5 19l2.5-.5L19 7a2.8 2.8 0 0 0-4-4L3.5 14.5 3 17l2 2Z M6 18l-2 2"/></svg></button>
+        <div class="rail-bottom"><span class="rail-status-dot"></span><span>LOCAL</span></div>
+      </aside>
+      <section class="canvas-area" aria-label="Área de desenho">
+        <div class="canvas-toolbar">
+          <div class="canvas-context"><span class="context-eyebrow">TELA</span><span class="context-title" id="canvas-context-title">Untitled canvas</span><span class="context-dimensions" id="document-dimensions">1400 × 900 px</span></div>
+          <div class="canvas-actions">
+            <div class="history-controls" aria-label="Histórico">
+              <button class="icon-button" id="undo-button" type="button" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled><svg viewBox="0 0 20 20"><path d="M7.5 6 3.5 9.5l4 3.5M4 9.5h7a5 5 0 0 1 5 5"/></svg></button>
+              <button class="icon-button" id="redo-button" type="button" aria-label="Refazer" title="Refazer (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 20 20"><path d="m12.5 6 4 3.5-4 3.5m3.5-3.5H9a5 5 0 0 0-5 5"/></svg></button>
+            </div>
+            <div class="toolbar-divider"></div>
+            <div class="zoom-controls" aria-label="Zoom"><button class="icon-button small" id="zoom-out" type="button" aria-label="Diminuir zoom"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button class="zoom-value" id="zoom-value" type="button" title="Ajustar tela à área">100%</button><button class="icon-button small" id="zoom-in" type="button" aria-label="Aumentar zoom"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button></div>
+          </div>
+        </div>
+        <div class="canvas-viewport" id="canvas-viewport"><div class="stage-inner"><div class="paper-frame" id="paper-frame"><canvas id="drawing-canvas" width="1400" height="900" aria-label="Tela de pintura em branco"></canvas></div></div></div>
+        <footer class="canvas-statusbar"><div class="status-left"><span class="status-pulse"></span><span id="status-message" role="status" aria-live="polite">Pronto para desenhar</span></div><div class="status-right"><span id="active-tool-status">Pincel</span><span class="status-divider">/</span><span id="cursor-position">—, —</span></div></footer>
+      </section>
+      <aside class="inspector" aria-label="Propriedades do pincel">
+        <div class="inspector-header"><div><span class="inspector-kicker">PAINEL DE CONTROLE</span><h1>Ateliê</h1></div><button class="icon-button panel-menu" type="button" id="clear-button" title="Limpar tela" aria-label="Limpar tela"><svg viewBox="0 0 20 20"><path d="M5 6h10M8 6V4h4v2m2 0-.6 10H6.6L6 6m2.5 2.5v5m3-5v5"/></svg></button></div>
+        <section class="inspector-section"><div class="section-heading"><span>FERRAMENTA</span><span class="section-count" id="active-tool-name">01 / PINCEL</span></div>
+          <div class="brush-presets" id="brush-presets">
+            <button class="preset-card is-active" type="button" data-preset="brush"><span class="preset-preview preview-brush"></span><span><strong>Pincel</strong><small>Traço suave</small></span><kbd>B</kbd></button>
+            <button class="preset-card" type="button" data-preset="pencil"><span class="preset-preview preview-pencil"></span><span><strong>Lápis</strong><small>Grafite fino</small></span><kbd>P</kbd></button>
+            <button class="preset-card" type="button" data-preset="marker"><span class="preset-preview preview-marker"></span><span><strong>Marcador</strong><small>Tinta densa</small></span><kbd>M</kbd></button>
+            <button class="preset-card" type="button" data-preset="charcoal"><span class="preset-preview preview-charcoal"></span><span><strong>Carvão</strong><small>Textura seca</small></span><kbd>C</kbd></button>
+          </div>
+        </section>
+        <section class="inspector-section settings-section"><div class="section-heading"><span>DINÂMICA DO TRAÇO</span><span class="section-note">AJUSTÁVEL</span></div>
+          <label class="range-control" for="brush-size"><span class="range-label"><span>Tamanho</span><output id="brush-size-value" for="brush-size">24 px</output></span><input id="brush-size" type="range" min="1" max="200" value="24"></label>
+          <label class="range-control" for="brush-opacity"><span class="range-label"><span>Opacidade</span><output id="brush-opacity-value" for="brush-opacity">90%</output></span><input id="brush-opacity" type="range" min="1" max="100" value="90"></label>
+          <label class="range-control" for="brush-stabilization"><span class="range-label"><span>Estabilização</span><output id="brush-stabilization-value" for="brush-stabilization">18%</output></span><input id="brush-stabilization" type="range" min="0" max="100" value="18"></label>
+          <label class="toggle-row" for="pressure-toggle"><span class="toggle-copy"><strong>Pressão da caneta</strong><small>Usar pressão quando disponível</small></span><span class="toggle-switch"><input id="pressure-toggle" type="checkbox" checked><span></span></span></label>
+        </section>
+        <section class="inspector-section color-section"><div class="section-heading"><span>COR ATIVA</span><span class="section-note">HEX</span></div>
+          <div class="color-editor"><label class="color-well" for="color-picker"><input id="color-picker" type="color" value="#20242c" aria-label="Selecionar cor"><span class="color-well-icon">✳</span></label><div class="color-values"><strong id="color-hex">#20242C</strong><small>Cor principal do traço</small></div></div>
+          <div class="palette-heading"><span>PALETA RÁPIDA</span><span>8 CORES</span></div>
+          <div class="swatch-grid" id="quick-palette">
+            <button type="button" class="swatch is-selected" data-color="#20242c" style="--swatch:#20242c" aria-label="Grafite"></button><button type="button" class="swatch" data-color="#e45f4f" style="--swatch:#e45f4f" aria-label="Coral"></button><button type="button" class="swatch" data-color="#e6a34a" style="--swatch:#e6a34a" aria-label="Âmbar"></button><button type="button" class="swatch" data-color="#e1c95b" style="--swatch:#e1c95b" aria-label="Ouro"></button><button type="button" class="swatch" data-color="#6b9a79" style="--swatch:#6b9a79" aria-label="Sálvia"></button><button type="button" class="swatch" data-color="#5f8eb5" style="--swatch:#5f8eb5" aria-label="Azul"></button><button type="button" class="swatch" data-color="#8c78b6" style="--swatch:#8c78b6" aria-label="Violeta"></button><button type="button" class="swatch" data-color="#f3eee5" style="--swatch:#f3eee5" aria-label="Papel"></button>
+          </div>
+        </section>
+        <div class="inspector-bottom"><div class="hint-card"><span class="hint-icon">⌘</span><div><strong>Atalhos rápidos</strong><small>B pincel · E borracha · I conta-gotas</small><small>Ctrl+Z desfazer · Espaço mover tela</small></div></div><div class="build-label"><span>DRAGO PAINT STUDIO</span><span>FOUNDATION 01</span></div></div>
+      </aside>
+    </main>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
