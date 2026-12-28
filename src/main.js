@@ -9,6 +9,8 @@ import { composeDocument } from './compositor.js';
 import { drawTextLayer } from './text.js';
 import { getTextHandleAtPoint, hitTestTextLayer, transformTextLayer } from './text-geometry.js';
 import { createTextPanel } from './text-panel.js';
+import { LayerManager } from './layer-manager.js';
+import { createLayerPanel } from './layer-panel.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -29,6 +31,8 @@ let documentModel = createDocument();
 let rasterSurfaces = createDocumentRasterSurfaces(documentModel);
 let engine = null;
 let textPanel = null;
+let layerManager = null;
+let layerPanel = null;
 let textIdCounter = 0;
 
 const state = {
@@ -115,6 +119,18 @@ function activeRasterLayer() {
 }
 
 let documentHistory = new DocumentHistory({ onChange:updateHistory });
+layerManager = new LayerManager({
+  getDocument:() => documentModel,
+  getRasterSurfaces:() => rasterSurfaces,
+  history:documentHistory,
+  onChange:() => {
+    renderDocument();
+    textPanel?.render();
+    layerPanel?.render();
+    updateHistory();
+  },
+  onPreview:() => renderDocument()
+});
 engine = new DrawingEngine({
   getActiveRasterLayer:activeRasterLayer,
   history:documentHistory,
@@ -283,6 +299,61 @@ textPanel = createTextPanel({
   onDirty:() => renderDocument()
 });
 textPanel.render();
+
+function executeLayerCommand(action, args = {}) {
+  textPanel?.commit();
+  let result = false;
+  switch (action) {
+    case 'add-raster':
+      result = layerManager.addRaster();
+      break;
+    case 'duplicate':
+      result = layerManager.duplicate(args.layerId);
+      break;
+    case 'rename':
+      result = layerManager.rename(args.layerId, args.name);
+      break;
+    case 'move-up':
+      result = layerManager.move(args.layerId, 'up');
+      break;
+    case 'move-down':
+      result = layerManager.move(args.layerId, 'down');
+      break;
+    case 'toggle-visible':
+      result = layerManager.toggleVisible(args.layerId);
+      break;
+    case 'toggle-lock':
+      result = layerManager.toggleLock(args.layerId);
+      break;
+    case 'delete':
+      result = layerManager.delete(args.layerId);
+      break;
+    case 'preview-opacity':
+      result = layerManager.previewOpacity(args.layerId, args.opacity);
+      return result;
+    case 'commit-opacity':
+      result = layerManager.commitOpacityEdit(args.layerId);
+      break;
+    default:
+      return false;
+  }
+  if (result) {
+    setStatus('Camadas atualizadas');
+    scheduleAutosave();
+  }
+  return Boolean(result);
+}
+
+layerPanel = createLayerPanel({
+  root:$('#layer-panel'),
+  getDocument:() => documentModel,
+  selectLayer:layerId => {
+    textPanel?.commit();
+    return layerManager.selectLayer(layerId);
+  },
+  executeLayerCommand
+});
+layerPanel.render();
 
 function beginTextInteraction(point, event) {
   textPanel?.commit();
@@ -582,7 +653,9 @@ function replaceDocument(nextDocument, nextSurfaces = null) {
   }
   documentHistory = new DocumentHistory({ onChange:updateHistory });
   engine.history = documentHistory;
+  layerManager.history = documentHistory;
   renderDocument();
+  layerPanel?.render();
   textPanel?.render();
   updateHistory();
   syncCanvasDisplay();
@@ -688,11 +761,12 @@ window.addEventListener('keydown',event=>{
   if (command&&event.key.toLowerCase()==='z') {
     event.preventDefault();
     if(event.shiftKey)engine.redo();else engine.undo();
-    renderDocument(); updateHistory(); scheduleAutosave();
+    textPanel?.commit();
+    renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory(); scheduleAutosave();
     return;
   }
   if (command&&event.key.toLowerCase()==='y') {
-    event.preventDefault(); engine.redo(); renderDocument(); updateHistory(); scheduleAutosave();
+    event.preventDefault(); textPanel?.commit(); engine.redo(); renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory(); scheduleAutosave();
     return;
   }
   if (event.code==='Space') {
