@@ -12,6 +12,8 @@
 
 ## Global Constraints
 
+- The user's full Ateliê Digital prompt is the master product brief; see `docs/ATELIE-DIGITAL-MASTER-ROADMAP.md` for phase traceability.
+- Treat this increment as partial progress across original Phases 3 and 4; do not mark either phase complete.
 - Stay with vanilla ES modules and Canvas 2D; add no runtime dependencies.
 - Preserve the current document dimension limits: maximum 4096 px per dimension and 16,000,000 pixels.
 - Keep drawing and text geometry in document coordinates; apply viewport zoom and scroll only at the display/input boundary.
