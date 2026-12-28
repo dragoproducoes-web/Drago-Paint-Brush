@@ -79,7 +79,7 @@ function renderSelectionOverlay() {
   selectionContext.setLineDash([]);
   selectionContext.beginPath();
   selectionContext.moveTo(0, -layer.height / 2);
-  selectionContext.lineTo(0, -layer.height / 2 - 28 * zoomScale);
+  selectionContext.lineTo(0, -layer.height / 2 - 28);
   selectionContext.stroke();
   const radius = 4 * zoomScale;
   const handles = [
@@ -91,7 +91,7 @@ function renderSelectionOverlay() {
     [0, layer.height / 2],
     [-layer.width / 2, layer.height / 2],
     [-layer.width / 2, 0],
-    [0, -layer.height / 2 - 28 * zoomScale]
+    [0, -layer.height / 2 - 28]
   ];
   for (const [x, y] of handles) {
     selectionContext.beginPath();
