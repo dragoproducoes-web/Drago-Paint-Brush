@@ -112,7 +112,7 @@ function activeRasterLayer() {
   };
 }
 
-const documentHistory = new DocumentHistory({ onChange:updateHistory });
+let documentHistory = new DocumentHistory({ onChange:updateHistory });
 engine = new DrawingEngine({
   getActiveRasterLayer:activeRasterLayer,
   history:documentHistory,
@@ -548,7 +548,8 @@ function replaceDocument(nextDocument, nextSurfaces = null) {
     engine.canvas = selected.canvas;
     engine.context = selected.context;
   }
-  engine.history = new DocumentHistory({ onChange:updateHistory });
+  documentHistory = new DocumentHistory({ onChange:updateHistory });
+  engine.history = documentHistory;
   renderDocument();
   updateHistory();
   syncCanvasDisplay();
