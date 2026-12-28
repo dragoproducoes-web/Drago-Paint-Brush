@@ -5,3 +5,5 @@ Ruling: Use a dedicated GitHub branch instead of a filesystem worktree — conne
 Pre-flight: no shared interfaces.
 
 Task 1: complete (commit 843e28c, tests: `npm test` → exit 0 — core tests pass locally; final suite verification recorded below).
+
+Task 2: complete (commit e9a3169, tests: `npm test` → exit 0 — drawing engine tests pass locally; full suite verified before integration).
