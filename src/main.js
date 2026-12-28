@@ -13,6 +13,7 @@ import { resolveTextInteraction } from './text-interaction.js';
 import { createTextPanel } from './text-panel.js';
 import { LayerManager } from './layer-manager.js';
 import { createLayerPanel } from './layer-panel.js';
+import { handleHistoryShortcut } from './history-shortcuts.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -807,24 +808,22 @@ viewport.addEventListener('wheel',event=>{
 },{passive:false});
 
 window.addEventListener('keydown',event=>{
+  if (handleHistoryShortcut(event, {
+    commitPending:() => textPanel?.commit(),
+    undo:() => engine.undo(),
+    redo:() => engine.redo(),
+    onChange:() => {
+      renderDocument();
+      layerPanel?.render();
+      textPanel?.render();
+      updateHistory();
+      scheduleAutosave();
+    }
+  })) return;
   const target=event.target;
   const editing=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target?.isContentEditable;
   if (editing) return;
   const command=event.ctrlKey||event.metaKey;
-  if (command&&event.key.toLowerCase()==='z') {
-    event.preventDefault();
-    textPanel?.commit();
-    if(event.shiftKey)engine.redo();else engine.undo();
-    renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory(); scheduleAutosave();
-    return;
-  }
-  if (command&&event.key.toLowerCase()==='y') {
-    event.preventDefault();
-    textPanel?.commit();
-    engine.redo();
-    renderDocument(); layerPanel?.render(); textPanel?.render(); updateHistory(); scheduleAutosave();
-    return;
-  }
   if (event.code==='Space') {
     event.preventDefault(); state.spaceDown=true;
     if(state.activePointer===null)canvas.style.cursor='grab';
