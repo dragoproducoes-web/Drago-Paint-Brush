@@ -41,13 +41,17 @@ export class DrawingEngine {
   }
 
   resolveActiveRasterLayer() {
-    const layer = this.getActiveRasterLayer?.() ?? null;
-    if (!layer || typeof layer.id !== 'string' || !layer.id
-      || !layer.canvas || typeof layer.canvas.getContext !== 'function'
-      || !layer.context || layer.locked === true) {
-      return null;
-    }
-    return layer;
+    const layer = this.getActiveRasterLayer();
+    if (!layer?.canvas) return null;
+    const context = layer.context ?? layer.canvas.getContext?.('2d', {willReadFrequently:true});
+    if (!context) return null;
+    return {
+      ...layer,
+      id:layer.id || 'active-raster',
+      canvas:layer.canvas,
+      context,
+      locked:Boolean(layer.locked)
+    };
   }
 
   syncActiveRasterLayer() {
