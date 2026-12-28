@@ -1,5 +1,5 @@
 name: Deploy Drago Paint Studio to GitHub Pages
-# Rebuild /preview/ from the tested branch with bounded canvas viewport scrolling and service worker cache v4 (2026-12-28).
+# Rebuild /preview/ from the tested branch with bounded canvas viewport, native 100% startup, explicit trackpad wheel scrolling, and service worker cache v5 (2026-12-28).
 
 on:
   push:
