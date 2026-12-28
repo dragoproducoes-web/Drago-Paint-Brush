@@ -300,3 +300,17 @@ test('single-clicking an existing text object with Text active reopens its edito
   assert.match(finish, /!cancel && !transform\.moved && transform\.handle === 'move' && state\.tool === 'text'/);
   assert.match(finish, /textPanel\?\.beginEdit\(\)/);
 });
+
+
+test('single-click selection stays in object mode; only double-click enters text editing', () => {
+  const toolSwitch = main.slice(main.indexOf('function setTool('), main.indexOf('function setColor('));
+  assert.doesNotMatch(toolSwitch, /textPanel\?\.beginEdit\(\)/);
+  const finish = main.slice(main.indexOf('function finishTextInteraction('), main.indexOf('function finishPointer('));
+  assert.doesNotMatch(finish, /!transform\.moved[\s\S]*?textPanel\?\.beginEdit\(\)/);
+  const pointer = main.slice(main.indexOf('function beginTextInteraction('), main.indexOf('function updateTextCreation('));
+  assert.match(pointer, /resolveTextInteraction\(/);
+  assert.match(pointer, /state\.textTransform/);
+  const doubleClick = main.slice(main.indexOf("canvas.addEventListener('dblclick'"), main.indexOf("canvas.addEventListener('contextmenu'"));
+  assert.match(doubleClick, /state\.tool !== 'text'/);
+  assert.match(doubleClick, /textPanel\?\.beginEdit\(\)/);
+});
