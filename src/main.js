@@ -2,12 +2,13 @@ import { DrawingEngine } from './engine.js';
 import { sanitizeFilename, normalizeDocumentSize } from './core.js';
 import { clampZoom, pointerToCanvasPoint, zoomScrollOffset, canvasStageSize, scrollViewportByWheel } from './viewport.js';
 import { createAutosaveRecord, ProjectStore } from './storage.js';
-import { createDocument, createRasterLayer, createTextLayer, findLayer } from './document.js';
+import { createDocument, createRasterLayer, createTextLayer, findLayer, updateLayer } from './document.js';
 import { createDocumentRasterSurfaces } from './raster.js';
 import { DocumentHistory } from './history.js';
 import { composeDocument } from './compositor.js';
 import { drawTextLayer } from './text.js';
 import { getTextHandleAtPoint, hitTestTextLayer, transformTextLayer } from './text-geometry.js';
+import { createTextPanel } from './text-panel.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -27,6 +28,7 @@ const toolLabels = {
 let documentModel = createDocument();
 let rasterSurfaces = createDocumentRasterSurfaces(documentModel);
 let engine = null;
+let textPanel = null;
 let textIdCounter = 0;
 
 const state = {
@@ -190,6 +192,7 @@ function setColor(color) {
 }
 
 async function saveNow() {
+  textPanel?.commit();
   clearTimeout(state.autosaveTimer);
   if (state.saving) { state.saveAgain = true; return; }
   state.saving = true;
@@ -262,7 +265,27 @@ function pushTextCommand(label, layerId, before, after) {
   });
 }
 
+textPanel = createTextPanel({
+  root:$('#text-inspector'),
+  getSelectedTextLayer:() => {
+    const layer = findLayer(documentModel, documentModel.selectedLayerId);
+    return layer?.type === 'text' ? layer : null;
+  },
+  updateTextLayer:(layerId, patch) => {
+    const updated = updateLayer(documentModel, layerId, patch);
+    if (updated) renderDocument();
+    return updated;
+  },
+  commitEdit:(before, after) => {
+    pushTextCommand('Editar texto', before.id, before, after);
+    scheduleAutosave();
+  },
+  onDirty:() => renderDocument()
+});
+textPanel.render();
+
 function beginTextInteraction(point, event) {
+  textPanel?.commit();
   const selected = findLayer(documentModel, documentModel.selectedLayerId);
   if (selected?.type === 'text' && selected.visible) {
     const handle = getTextHandleAtPoint(point, selected, Math.max(7, 11 / state.zoom));
@@ -289,6 +312,7 @@ function beginTextInteraction(point, event) {
       canvas.setPointerCapture?.(event.pointerId);
     }
     renderDocument();
+    textPanel?.render();
     return;
   }
 
@@ -314,6 +338,7 @@ function beginTextInteraction(point, event) {
   state.activePointer = event.pointerId;
   canvas.setPointerCapture?.(event.pointerId);
   renderDocument();
+  textPanel?.render();
 }
 
 function updateTextCreation(point) {
@@ -379,10 +404,13 @@ function finishTextInteraction(cancel = false) {
         label:'Criar texto', byteSize:JSON.stringify(after).length * 2,
         undo:remove, redo:insert
       });
+      textPanel?.render();
+      textPanel?.beginEdit();
       setStatus('Texto criado · edite as propriedades no painel');
       scheduleAutosave();
     }
     renderDocument();
+    textPanel?.render();
     updateHistory();
   }
 
@@ -399,6 +427,7 @@ function finishTextInteraction(cancel = false) {
       }
     }
     renderDocument();
+    textPanel?.render();
     updateHistory();
   }
 }
@@ -551,12 +580,14 @@ function replaceDocument(nextDocument, nextSurfaces = null) {
   documentHistory = new DocumentHistory({ onChange:updateHistory });
   engine.history = documentHistory;
   renderDocument();
+  textPanel?.render();
   updateHistory();
   syncCanvasDisplay();
 }
 
 function newDocument() {
   if (!window.confirm('Criar uma nova tela? O desenho atual será substituído.')) return;
+  textPanel?.commit();
   replaceDocument(createDocument());
   state.zoom = 1;
   state.autoFit = false;
@@ -576,6 +607,7 @@ function loadImage(file) {
 }
 
 function importImageAsDocument(image, name) {
+  textPanel?.commit();
   const sourceWidth = image?.naturalWidth || image?.videoWidth || image?.width;
   const sourceHeight = image?.naturalHeight || image?.videoHeight || image?.height;
   const dimensions = normalizeDocumentSize(sourceWidth, sourceHeight);
@@ -621,6 +653,7 @@ $('#image-input').addEventListener('change', async event => {
 });
 
 $('#export-button').addEventListener('click', () => {
+  textPanel?.commit();
   renderDocument();
   canvas.toBlob(blob => {
     if (!blob) { setStatus('Falha ao preparar o PNG'); return; }
