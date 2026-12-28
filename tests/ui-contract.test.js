@@ -95,7 +95,7 @@ test('editor opens at native 100 percent zoom instead of fitting away vertical c
   assert.match(main, /autoFit:false/);
   assert.match(main, /state\.zoom=1;\s*state\.autoFit=false;\s*syncCanvasDisplay\(\);\s*restoreAutosave\(\)/);
   assert.doesNotMatch(main, /requestAnimationFrame\(fitToViewport\)/);
-  assert.match(main, /importImageAsDocument\(image, 'Recuperado'\)/);
+  assert.match(main, /hydrateProject\(versionedRecord, \{decodeBlob:loadImage\}\)/);
 });
 
 test('unmodified trackpad wheel gestures explicitly move the canvas while modifier gestures zoom', () => {
@@ -203,4 +203,27 @@ test('layer commands share document history and keep raster canvas surfaces undo
   assert.ok(main.includes("case 'preview-opacity':"));
   assert.ok(main.includes("case 'commit-opacity':"));
   assert.ok(main.includes("case 'delete':"));
+});
+
+
+test('autosave stores a schema-v2 document with independent raster layer blobs instead of a flattened canvas', () => {
+  assert.match(main, /import \{ serializeProject, migrateLegacyAutosave, hydrateProject \} from '\.\/project-io\.js'/);
+  assert.match(main, /serializeProject\(documentModel, rasterSurfaces\)/);
+  const save = main.slice(main.indexOf('async function saveNow'), main.indexOf('function scheduleAutosave'));
+  assert.doesNotMatch(save, /canvas\.toBlob/);
+  assert.doesNotMatch(save, /createAutosaveRecord/);
+});
+
+test('legacy autosaves are migrated only after successful decode and hydration', () => {
+  const restore = main.slice(main.indexOf('async function restoreAutosave'), main.indexOf("$('#open-button')"));
+  assert.match(restore, /record\.schemaVersion !== 2/);
+  assert.match(restore, /migrateLegacyAutosave\(record, \{decodeBlob:loadImage\}\)/);
+  assert.match(restore, /hydrateProject\(versionedRecord, \{decodeBlob:loadImage\}\)/);
+  assert.ok(restore.indexOf('hydrateProject') < restore.indexOf('projectStore.save(versionedRecord)'));
+  assert.match(restore, /projectStore\.save\(versionedRecord\)/);
+});
+
+test('project replacement commits any active opacity drag before resetting the shared timeline', () => {
+  assert.match(main, /function replaceDocument\(nextDocument, nextSurfaces = null\)\s*\{\s*layerManager\?\.commitOpacityEdit\(\)/);
+  assert.match(main, /layerManager\.history = documentHistory/);
 });
