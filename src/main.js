@@ -663,11 +663,7 @@ function replaceDocument(nextDocument, nextSurfaces = null) {
   state.textCreation = null;
   state.textTransform = null;
   state.activePointer = null;
-  const selected = activeRasterLayer();
-  if (selected) {
-    engine.canvas = selected.canvas;
-    engine.context = selected.context;
-  }
+  engine.syncActiveRasterLayer();
   documentHistory = new DocumentHistory({ onChange:updateHistory });
   engine.history = documentHistory;
   layerManager.history = documentHistory;
