@@ -68,7 +68,7 @@ export class DrawingEngine {
 
   captureGestureLayer() {
     const layer = this.syncActiveRasterLayer();
-    if (!layer) return false;
+    if (!layer || layer.locked) return false;
     const width = layer.canvas.width;
     const height = layer.canvas.height;
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1
