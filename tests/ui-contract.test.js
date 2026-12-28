@@ -174,7 +174,8 @@ test('pending text edits are committed before autosave, export, and replacing a 
   assert.match(main, /async function saveNow\(\)\s*\{\s*textPanel\?\.commit\(\)/);
   assert.match(main, /\$\('#export-button'\)\.addEventListener\('click', async \(\) => \{\s*textPanel\?\.commit\(\)/);
   assert.match(main, /function newDocument\(\)\s*\{\s*if \(!window\.confirm\([\s\S]*?textPanel\?\.commit\(\)/);
-  assert.match(main, /function importImageAsDocument\(image, name\)\s*\{\s*textPanel\?\.commit\(\)/);\n  assert.match(main, /createDocumentFromImage\(image, \{name\}\)/);
+  assert.match(main, /function importImageAsDocument\(image, name\)\s*\{\s*textPanel\?\.commit\(\)/);
+  assert.match(main, /createDocumentFromImage\(image, \{name\}\)/);
 });
 
 test('typing in inspector fields suppresses drawing shortcuts and mobile text fields remain reachable', () => {
