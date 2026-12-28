@@ -321,3 +321,13 @@ test('global undo and redo shortcuts run before the text-input focus guard', () 
   assert.match(keydown, /undo:\(\) => engine\.undo\(\)/);
   assert.match(keydown, /redo:\(\) => engine\.redo\(\)/);
 });
+
+
+test('content editor is hidden in object mode while typography settings remain available', () => {
+  assert.match(markup, /class="text-control text-control-wide text-content-control" for="text-content"/);
+  assert.match(styles, /#text-inspector:not\(\[data-editing="true"\]\) \.text-content-control/);
+  assert.match(styles, /#text-inspector:not\(\[data-editing="true"\]\) \.text-edit-actions/);
+  assert.match(main, /root\.dataset\.editing = 'true'/);
+  assert.match(main, /root\.dataset\.editing = 'false'/);
+  assert.match(markup, /dê duplo clique para editar o conteúdo/);
+});
