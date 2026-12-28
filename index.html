@@ -34,6 +34,8 @@
         <button class="tool-button" type="button" data-tool="marker" aria-label="Marcador" title="Marcador (M)"><svg viewBox="0 0 24 24"><path d="m5 16 10.8-10.8a2.6 2.6 0 0 1 3.7 3.7L8.7 19.7 4 20l1-4Z M13.8 7.2l3.6 3.6M4.8 20h7"/></svg></button>
         <button class="tool-button" type="button" data-tool="charcoal" aria-label="Carvão" title="Carvão (C)"><svg viewBox="0 0 24 24"><path d="m7 4 13 13-5 4L3 9l4-5Z M9.5 6.5l8 8M6 11l8 8"/></svg></button>
         <button class="tool-button" type="button" data-tool="eraser" aria-label="Borracha" title="Borracha (E)"><svg viewBox="0 0 24 24"><path d="m4 14 9.8-9.8a2.5 2.5 0 0 1 3.5 0l3.2 3.2a2.5 2.5 0 0 1 0 3.5L11 21H7l-3-3a2.8 2.8 0 0 1 0-4Z M8 10l7 7M11 21h9"/></svg></button>
+        <button class="tool-button" type="button" data-tool="line" aria-label="Linha reta" title="Linha reta (L)"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></svg></button>
+        <button class="tool-button" type="button" data-tool="text" aria-label="Texto" title="Texto (T)"><svg viewBox="0 0 24 24"><path d="M4 6h16M12 6v13M8.5 19h7"/></svg></button>
         <div class="rail-separator"></div><div class="rail-group-label">APOIO</div>
         <button class="tool-button" type="button" data-tool="eyedropper" aria-label="Conta-gotas" title="Conta-gotas (I)"><svg viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M5 19l2.5-.5L19 7a2.8 2.8 0 0 0-4-4L3.5 14.5 3 17l2 2Z M6 18l-2 2"/></svg></button>
         <div class="rail-bottom"><span class="rail-status-dot"></span><span>LOCAL</span></div>
@@ -50,27 +52,46 @@
             <div class="zoom-controls" aria-label="Zoom"><button class="icon-button small" id="zoom-out" type="button" aria-label="Diminuir zoom"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><button class="zoom-value" id="zoom-value" type="button" title="Ajustar tela à área">100%</button><button class="icon-button small" id="zoom-in" type="button" aria-label="Aumentar zoom"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button></div>
           </div>
         </div>
-        <div class="canvas-viewport" id="canvas-viewport"><div class="stage-inner"><div class="paper-frame" id="paper-frame"><canvas id="drawing-canvas" width="1400" height="900" aria-label="Tela de pintura em branco"></canvas></div></div></div>
+        <div class="canvas-viewport" id="canvas-viewport"><div class="stage-inner"><div class="paper-frame" id="paper-frame"><canvas id="drawing-canvas" width="1400" height="900" aria-label="Tela de pintura em branco"></canvas><canvas id="drawing-preview" width="1400" height="900" aria-hidden="true"></canvas><canvas id="selection-overlay" width="1400" height="900" aria-hidden="true"></canvas></div></div></div>
         <footer class="canvas-statusbar"><div class="status-left"><span class="status-pulse"></span><span id="status-message" role="status" aria-live="polite">Pronto para desenhar</span></div><div class="status-right"><span id="active-tool-status">Pincel</span><span class="status-divider">/</span><span id="cursor-position">—, —</span></div></footer>
       </section>
       <aside class="inspector" aria-label="Propriedades do pincel">
         <div class="inspector-header"><div><span class="inspector-kicker">PAINEL DE CONTROLE</span><h1>Ateliê</h1></div><button class="icon-button panel-menu" type="button" id="clear-button" title="Limpar tela" aria-label="Limpar tela"><svg viewBox="0 0 20 20"><path d="M5 6h10M8 6V4h4v2m2 0-.6 10H6.6L6 6m2.5 2.5v5m3-5v5"/></svg></button></div>
-        <section class="inspector-section"><div class="section-heading"><span>FERRAMENTA</span><span class="section-count" id="active-tool-name">01 / PINCEL</span></div>
-          <div class="brush-presets" id="brush-presets">
-            <button class="preset-card is-active" type="button" data-preset="brush"><span class="preset-preview preview-brush"></span><span><strong>Pincel</strong><small>Traço suave</small></span><kbd>B</kbd></button>
-            <button class="preset-card" type="button" data-preset="pencil"><span class="preset-preview preview-pencil"></span><span><strong>Lápis</strong><small>Grafite fino</small></span><kbd>P</kbd></button>
-            <button class="preset-card" type="button" data-preset="marker"><span class="preset-preview preview-marker"></span><span><strong>Marcador</strong><small>Tinta densa</small></span><kbd>M</kbd></button>
-            <button class="preset-card" type="button" data-preset="charcoal"><span class="preset-preview preview-charcoal"></span><span><strong>Carvão</strong><small>Textura seca</small></span><kbd>C</kbd></button>
+        <section class="inspector-section layer-manager-section" aria-label="Gerenciamento de camadas">
+          <div id="layer-panel"></div>
+        </section>
+        <section class="inspector-section text-tool-help" id="text-tool-help" hidden aria-label="Ferramenta de texto">
+          <div class="section-heading"><span>FERRAMENTA DE TEXTO</span><span class="section-note">OBJETO EDITÁVEL</span></div>
+          <p class="text-tool-instruction">Clique para selecionar o texto como objeto. Arraste para mover ou redimensionar; dê duplo clique para editar o conteúdo. Ajuste a tipografia no painel.</p>
+        </section>
+        <section class="inspector-section text-section" id="text-inspector" hidden aria-label="Propriedades do texto">
+          <div class="section-heading"><span>TIPOGRAFIA</span><span class="section-note">OBJETO EDITÁVEL</span></div>
+          <div class="text-editor-fields">
+            <label class="text-control text-control-wide text-content-control" for="text-content"><span>Conteúdo</span><textarea id="text-content" rows="4" maxlength="100000" placeholder="Digite seu texto"></textarea></label>
+            <label class="text-control text-control-wide" for="text-font-family"><span>Família tipográfica</span><input id="text-font-family" type="text" list="text-font-families" value="Arial, sans-serif" autocomplete="off"><datalist id="text-font-families"><option value="Arial, sans-serif"></option><option value="Helvetica, sans-serif"></option><option value="Georgia, serif"></option><option value="Times New Roman, serif"></option><option value="Verdana, sans-serif"></option><option value="Trebuchet MS, sans-serif"></option><option value="Courier New, monospace"></option><option value="ui-monospace, monospace"></option><option value="system-ui, sans-serif"></option></datalist></label>
+            <div class="text-properties-grid">
+              <label class="text-control" for="text-font-size"><span>Tamanho (px)</span><input id="text-font-size" type="number" min="1" max="2048" step="1" value="48"></label>
+              <label class="text-control" for="text-font-weight"><span>Peso</span><select id="text-font-weight"><option value="300">Leve</option><option value="400">Regular</option><option value="500">Médio</option><option value="600">Seminegrito</option><option value="700">Negrito</option><option value="800">Extra negrito</option><option value="900">Preto</option></select></label>
+              <label class="text-control" for="text-color"><span>Preenchimento</span><input id="text-color" type="color" value="#20242c"></label>
+              <label class="text-control" for="text-align"><span>Alinhamento</span><select id="text-align"><option value="left">À esquerda</option><option value="center">Centralizado</option><option value="right">À direita</option></select></label>
+              <label class="text-control" for="text-line-height"><span>Entrelinha</span><input id="text-line-height" type="number" min="0.5" max="4" step="0.1" value="1.2"></label>
+              <label class="text-control" for="text-letter-spacing"><span>Espaçamento (px)</span><input id="text-letter-spacing" type="number" min="-50" max="200" step="0.5" value="0"></label>
+            </div>
+            <label class="text-italic-row" for="text-italic"><input id="text-italic" type="checkbox"><span>Itálico</span></label>
+            <div class="text-edit-actions"><button class="text-action-cancel" id="text-cancel" type="button">Cancelar</button><button class="text-action-apply" id="text-commit" type="button">Aplicar edição</button></div>
+            <small class="text-editor-note">As alterações são pré-visualizadas na tela. Ctrl+Z desfaz a última ação do documento, mesmo durante a edição destes campos.</small>
           </div>
         </section>
+
         <section class="inspector-section settings-section"><div class="section-heading"><span>DINÂMICA DO TRAÇO</span><span class="section-note">AJUSTÁVEL</span></div>
           <label class="range-control" for="brush-size"><span class="range-label"><span>Tamanho</span><output id="brush-size-value" for="brush-size">24 px</output></span><input id="brush-size" type="range" min="1" max="200" value="24"></label>
           <label class="range-control" for="brush-opacity"><span class="range-label"><span>Opacidade</span><output id="brush-opacity-value" for="brush-opacity">90%</output></span><input id="brush-opacity" type="range" min="1" max="100" value="90"></label>
           <label class="range-control" for="brush-stabilization"><span class="range-label"><span>Estabilização</span><output id="brush-stabilization-value" for="brush-stabilization">18%</output></span><input id="brush-stabilization" type="range" min="0" max="100" value="18"></label>
           <label class="toggle-row" for="pressure-toggle"><span class="toggle-copy"><strong>Pressão da caneta</strong><small>Usar pressão quando disponível</small></span><span class="toggle-switch"><input id="pressure-toggle" type="checkbox" checked><span></span></span></label>
         </section>
+        
         <section class="inspector-section color-section"><div class="section-heading"><span>COR ATIVA</span><span class="section-note">HEX</span></div>
-          <div class="color-editor"><label class="color-well" for="color-picker"><input id="color-picker" type="color" value="#20242c" aria-label="Selecionar cor"><span class="color-well-icon">✳</span></label><div class="color-values"><strong id="color-hex">#20242C</strong><small>Cor principal do traço</small></div></div>
+          <div class="color-editor"><label class="color-well" for="color-picker"><input id="color-picker" type="color" value="#20242c" aria-label="Selecionar cor"><span class="color-well-swatch" aria-hidden="true"></span></label><div class="color-values"><strong id="color-hex">#20242C</strong><small>Cor principal do traço</small></div></div>
           <div class="palette-heading"><span>PALETA RÁPIDA</span><span>8 CORES</span></div>
           <div class="swatch-grid" id="quick-palette">
             <button type="button" class="swatch is-selected" data-color="#20242c" style="--swatch:#20242c" aria-label="Grafite"></button><button type="button" class="swatch" data-color="#e45f4f" style="--swatch:#e45f4f" aria-label="Coral"></button><button type="button" class="swatch" data-color="#e6a34a" style="--swatch:#e6a34a" aria-label="Âmbar"></button><button type="button" class="swatch" data-color="#e1c95b" style="--swatch:#e1c95b" aria-label="Ouro"></button><button type="button" class="swatch" data-color="#6b9a79" style="--swatch:#6b9a79" aria-label="Sálvia"></button><button type="button" class="swatch" data-color="#5f8eb5" style="--swatch:#5f8eb5" aria-label="Azul"></button><button type="button" class="swatch" data-color="#8c78b6" style="--swatch:#8c78b6" aria-label="Violeta"></button><button type="button" class="swatch" data-color="#f3eee5" style="--swatch:#f3eee5" aria-label="Papel"></button>

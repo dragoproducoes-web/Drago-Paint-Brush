@@ -3,7 +3,7 @@ name: Deploy Drago Paint Studio to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/paint-studio-text-layer-engine]
   workflow_dispatch:
 
 permissions:
