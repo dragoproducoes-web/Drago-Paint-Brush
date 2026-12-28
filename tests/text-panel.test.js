@@ -191,3 +191,15 @@ test('hides the inspector when no text layer is selected', () => {
   panel.render();
   assert.equal(root.hidden, true);
 });
+
+
+test('leaving the text inspector commits one pending edit session', () => {
+  const { root,panel:editor,events,layer } = createHarness();
+  root.control('text-content').value = 'Alterado antes de sair';
+  root.control('text-content').dispatch('input');
+  root.dispatch('focusout', { relatedTarget:null });
+  assert.equal(events.filter(event => event[0] === 'commit').length, 1);
+  assert.equal(events.find(event => event[0] === 'commit')[3].text, 'Alterado antes de sair');
+  assert.equal(editor.commit(), false);
+  assert.equal(events.filter(event => event[0] === 'commit').length, 1);
+});
