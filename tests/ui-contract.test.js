@@ -115,7 +115,7 @@ test('Text tool is reachable from the left rail and uses the T shortcut', () => 
 });
 
 test('editable text uses the document layer model and the shared chronological history', () => {
-  assert.match(main, /import \\{ createDocument, createRasterLayer, createTextLayer, findLayer, updateLayer \\} from '\\.\\/document\\.js'/);
+  assert.ok(main.includes("import { createDocument, createRasterLayer, createTextLayer, findLayer, updateLayer } from './document.js'"));
   assert.match(main, /import \{ DocumentHistory \} from '\.\/history\.js'/);
   assert.match(main, /import \{ createDocumentRasterSurfaces \} from '\.\/raster\.js'/);
   assert.match(main, /import \{ composeDocument \} from '\.\/compositor\.js'/);
