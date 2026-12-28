@@ -259,9 +259,9 @@ test('composite canvas uses full document dimensions and visible layer order, vi
   const text=createTextLayer({id:'export-text',text:'Título',x:20,y:24,width:180,height:60,opacity:.4});
   document.layers.push(hidden,text);
   const surfaces=new Map([
-    [document.layers[0].id,{canvas:{id:'locked-base'}}],
-    [document.layers[1].id,{canvas:{id:'paint-layer'}}],
-    ['hidden',{canvas:{id:'hidden-layer'}}]
+    [document.layers[0].id,{canvas:{id:'locked-base',width:320,height:180}}],
+    [document.layers[1].id,{canvas:{id:'paint-layer',width:320,height:180}}],
+    ['hidden',{canvas:{id:'hidden-layer',width:320,height:180}}]
   ]);
   const {createCompositeCanvas}=await import('../src/project-io.js');
   const canvas=createCompositeCanvas(document,surfaces,compositeCanvasFactory);
@@ -281,8 +281,8 @@ test('composite export excludes the editor selection overlay and returns a full-
   const document=createDocument({width:210,height:130,idFactory:(()=>{let n=0;return()=>'png-'+(++n);})()});
   document.layers[1].visible=false;
   const surfaces=new Map([
-    [document.layers[0].id,{canvas:{id:'paper'}}],
-    [document.layers[1].id,{canvas:{id:'paint'}}]
+    [document.layers[0].id,{canvas:{id:'paper',width:210,height:130}}],
+    [document.layers[1].id,{canvas:{id:'paint',width:210,height:130}}]
   ]);
   const {exportProjectPNG}=await import('../src/project-io.js');
   let exportedCanvas=null;
