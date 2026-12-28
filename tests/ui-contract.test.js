@@ -29,13 +29,12 @@ test('straight-line tool is present and uses a separate preview canvas', () => {
   assert.match(main, /l:\s*'line'/);
 });
 
-test('desktop shell has a definite viewport height so the canvas viewport can scroll internally', () => {
+test('desktop shell grows with the document while retaining a viewport-sized minimum', () => {
   const shell = styles.match(/\.app-shell\s*\{([^}]*)\}/)?.[1] ?? '';
   const workbench = styles.match(/\.workbench\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.match(shell, /height:\s*100vh/);
-  assert.match(shell, /height:\s*100dvh/);
-  assert.match(shell, /min-height:\s*0/);
-  assert.match(workbench, /height:\s*100%/);
+  assert.match(shell, /height:\s*auto/);
+  assert.match(shell, /min-height:\s*100dvh/);
+  assert.match(workbench, /min-height:\s*calc\(100dvh\s*-\s*68px\)/);
 });
 
 test('mobile layout restores document scrolling instead of forcing the desktop viewport lock', () => {
@@ -44,16 +43,16 @@ test('mobile layout restores document scrolling instead of forcing the desktop v
   assert.match(mobile, /\.app-shell\{[^}]*min-height:100dvh/);
 });
 
-test('desktop app shell is height-constrained so the canvas viewport can own overflow', () => {
-  assert.match(styles, /\.app-shell\s*\{[^}]*height:\s*100vh/s);
-  assert.match(styles, /\.app-shell\s*\{[^}]*height:\s*100dvh/s);
-  assert.match(styles, /\.workbench\s*\{[^}]*min-height:\s*0/s);
-  assert.match(styles, /\.canvas-area\s*\{[^}]*min-height:\s*0/s);
-  assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow:\s*auto/s);
+test('desktop page owns vertical overflow while the canvas owns document overflow', () => {
+  assert.match(styles, /html\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /body\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow-y:\s*scroll/s);
+  assert.match(styles, /\.canvas-viewport\s*\{[^}]*overflow-x:\s*auto/s);
 });
 
-test('canvas viewport remains a bounded scroll region at desktop widths', () => {
-  assert.match(styles, /\.app-shell\s*\{[^}]*grid-template-rows:\s*68px\s+minmax\(0,1fr\)/s);
+test('canvas work area keeps a usable minimum height inside the naturally growing app', () => {
+  assert.match(styles, /\.app-shell\s*\{[^}]*minmax\(calc\(100dvh\s*-\s*68px\),auto\)/s);
+  assert.match(styles, /\.canvas-area\s*\{[^}]*min-height:\s*620px/s);
   assert.match(styles, /\.canvas-area\s*\{[^}]*grid-template-rows:\s*65px\s+minmax\(0,1fr\)\s+35px/s);
 });
 
