@@ -2,7 +2,9 @@ name: Deploy Drago Paint Studio to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - feat/paint-studio-tools-and-viewport
   workflow_dispatch:
 
 permissions:
@@ -18,16 +20,33 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out published main
         uses: actions/checkout@v4
-      - name: Prepare static app artifact
+        with:
+          ref: main
+          path: production
+
+      - name: Check out preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: preview-source
+
+      - name: Prepare production and preview artifacts
         run: |
-          mkdir -p dist/src dist/icons
-          cp index.html styles.css manifest.webmanifest sw.js dist/
-          cp src/*.js dist/src/
-          cp icons/*.svg dist/icons/
+          mkdir -p dist/src dist/icons dist/preview/src dist/preview/icons
+
+          cp production/index.html production/styles.css production/manifest.webmanifest production/sw.js dist/
+          cp production/src/*.js dist/src/
+          cp production/icons/*.svg dist/icons/
+
+          cp preview-source/index.html preview-source/styles.css preview-source/manifest.webmanifest preview-source/sw.js dist/preview/
+          cp preview-source/src/*.js dist/preview/src/
+          cp preview-source/icons/*.svg dist/preview/icons/
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
