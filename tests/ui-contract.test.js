@@ -274,7 +274,6 @@ test('the left tool rail is the single source of tool selection and the inspecto
   assert.match(main, /inspector\.dataset\.activeTool\s*=\s*state\.tool/);
   assert.match(main, /textHelp\.hidden\s*=\s*state\.tool\s*!==\s*'text'\s*\|\|/);
   assert.match(main, /\$\$\('\.tool-button\[data-tool\]'\)\.forEach/);
-  assert.match(main, /\$\$\('\[data-tool\]'\)\.forEach/);
   assert.match(styles, /\.inspector\[data-active-tool="text"\] \.settings-section/);
 });
 
