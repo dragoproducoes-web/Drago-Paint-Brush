@@ -170,3 +170,13 @@ test('can refresh its current raster reference after a document replacement', ()
   assert.ok(second.context.operations.some(operation => operation[0] === 'stroke'));
   assert.equal(first.context.operations.length, 0);
 });
+
+
+test('typed document engine exposes no obsolete flattened-document lifecycle methods', () => {
+  const raster=createLayer('only');
+  const {engine}=createEngine(raster.layer);
+  assert.equal(engine.legacyCanvasMode, undefined);
+  assert.equal(engine.setDocumentSize, undefined);
+  assert.equal(engine.drawImage, undefined);
+  assert.equal(engine.paintPaper, undefined);
+});
