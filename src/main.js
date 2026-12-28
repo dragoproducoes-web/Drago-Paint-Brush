@@ -808,6 +808,7 @@ viewport.addEventListener('wheel',event=>{
 },{passive:false});
 
 window.addEventListener('keydown',event=>{
+  const resumeTextEditing = event.target?.id === 'text-content' && state.tool === 'text';
   if (handleHistoryShortcut(event, {
     commitPending:() => textPanel?.commit(),
     undo:() => engine.undo(),
@@ -819,7 +820,10 @@ window.addEventListener('keydown',event=>{
       updateHistory();
       scheduleAutosave();
     }
-  })) return;
+  })) {
+    if (resumeTextEditing) textPanel?.beginEdit();
+    return;
+  }
   const target=event.target;
   const editing=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target?.isContentEditable;
   if (editing) return;
