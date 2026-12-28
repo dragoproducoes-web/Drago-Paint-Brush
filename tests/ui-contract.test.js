@@ -92,7 +92,7 @@ test('desktop canvas viewport stays bounded by the browser window while the insp
 
 test('editor opens at native 100 percent zoom instead of fitting away vertical canvas overflow', () => {
   assert.match(main, /autoFit:false/);
-  assert.match(main, /state\\.zoom=1;\\s*state\\.autoFit=false;\\s*syncCanvasDisplay\\(\\);\\s*restoreAutosave\\(\\)/);
+  assert.match(main, /state\.zoom=1;\s*state\.autoFit=false;\s*syncCanvasDisplay\(\);\s*restoreAutosave\(\)/);
   assert.doesNotMatch(main, /requestAnimationFrame\(fitToViewport\)/);
   assert.match(main, /importImageAsDocument\(image, 'Recuperado'\)/);
 });
