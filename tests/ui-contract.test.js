@@ -289,6 +289,7 @@ test('text controls are placed immediately after the layer manager and before br
 test('switching away from Text commits the active edit and hides its selection frame', () => {
   const toolSwitch = main.slice(main.indexOf('function setTool('), main.indexOf('function setColor('));
   assert.match(toolSwitch, /if \(state\.tool !== tool\) textPanel\?\.commit\(\)/);
+  assert.match(toolSwitch, /renderSelectionOverlay\(\)/);
   assert.match(toolSwitch, /if \(tool === 'text'\)[\s\S]*?textPanel\?\.beginEdit\(\)/);
   const overlay = main.slice(main.indexOf('function renderSelectionOverlay('), main.indexOf('function renderDocument('));
   assert.match(overlay, /if \(state\.tool !== 'text'\) return/);
