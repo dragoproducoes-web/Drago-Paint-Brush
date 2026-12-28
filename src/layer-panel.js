@@ -30,7 +30,7 @@ function layerRow(layer, document, index) {
   const type = layerType(layer);
   return '<article class="layer-row' + (selected ? ' is-selected' : '') + (layer.visible ? '' : ' is-hidden')
     + '" data-layer-row data-layer-id="' + escapeHtml(layer.id)
-    + '" data-layer-role="' + escapeHtml(layer.role || 'content') + '">'
+    + '" data-layer-role="' + escapeHtml(isBackground ? 'background' : (layer.role || 'content')) + '">'
     + '<button class="layer-select-button" type="button" data-layer-action="select" data-layer-id="'
     + escapeHtml(layer.id) + '" aria-pressed="' + String(selected) + '" aria-label="Selecionar '
     + escapeHtml(layer.name) + '">'
@@ -74,6 +74,8 @@ export function createLayerPanel({
       return null;
     }
     const selected = selectedLayer();
+    const selectedIndex = selected ? document.layers.findIndex(layer => layer.id === selected.id) : -1;
+    const selectedIsBackground = Boolean(selected && (selected.role === 'background' || selectedIndex === 0));
     const rows = [...document.layers]
       .map((layer, index) => ({layer,index}))
       .reverse()
@@ -86,7 +88,7 @@ export function createLayerPanel({
       + (selected ? '<div class="layer-properties">'
         + '<label class="layer-property-label" for="layer-name-input">Nome</label>'
         + '<div class="layer-rename-row"><input id="layer-name-input" type="text" maxlength="80" value="' + escapeHtml(selected.name) + '"'
-        + (selected.role === 'background' ? ' disabled' : '') + '><button class="layer-rename-button" type="button" data-layer-action="rename" data-layer-id="'
+        + (selectedIsBackground ? ' disabled' : '') + '><button class="layer-rename-button" type="button" data-layer-action="rename" data-layer-id="'
         + escapeHtml(selected.id) + '"' + (selected.role === 'background' ? ' disabled' : '') + '>Renomear</button></div>'
         + '<label class="layer-property-label" for="layer-opacity"><span>Opacidade</span><output id="layer-opacity-value">' + Math.round(selected.opacity * 100) + '%</output></label>'
         + '<input id="layer-opacity" data-layer-opacity data-layer-id="' + escapeHtml(selected.id)
