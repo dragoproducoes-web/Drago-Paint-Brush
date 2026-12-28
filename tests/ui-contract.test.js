@@ -241,3 +241,20 @@ test('PNG export composes all visible document layers at native resolution witho
 test('editable text opacity is not multiplied twice by both the compositor and text renderer', () => {
   assert.match(main, /composeDocument\(documentModel, rasterSurfaces, displayContext, \(layer, context\) => drawTextLayer\(context, layer, \{applyOpacity:false\}\)\)/);
 });
+
+
+test('offline app shell caches every module imported by the layered editor', () => {
+  for (const path of [
+    'src/document.js','src/raster.js','src/compositor.js','src/history.js',
+    'src/text.js','src/text-geometry.js','src/text-panel.js','src/layer-manager.js',
+    'src/layer-panel.js','src/project-io.js'
+  ]) {
+    assert.ok(serviceWorker.includes(path), 'Missing offline cache entry: ' + path);
+  }
+  assert.match(serviceWorker, /drago-paint-studio-v6/);
+});
+
+test('native document workflow no longer exposes the flattened-canvas engine bridge', () => {
+  assert.doesNotMatch(main, /legacyCanvasMode|engine\.setDocumentSize\(|engine\.drawImage\(/);
+  assert.match(main, /engine\.syncActiveRasterLayer\(\)/);
+});
