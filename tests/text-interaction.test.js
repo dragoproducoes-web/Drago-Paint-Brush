@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTextLayer } from '../src/document.js';
 import { resolveTextInteraction } from '../src/text-interaction.js';
+import { transformTextLayer } from '../src/text-geometry.js';
 
 function textLayer(id, overrides = {}) {
   return createTextLayer({
@@ -50,4 +51,21 @@ test('locked text objects remain selectable and report their interaction target'
 test('clicks outside all visible text objects resolve to no text interaction', () => {
   const layer = textLayer('selected');
   assert.equal(resolveTextInteraction({ x:500, y:500 }, [layer], layer.id, 10), null);
+});
+
+
+test('drag transforms move text, resize sides, and scale corners without rasterizing', () => {
+  const layer = textLayer('transformable');
+  const moved = transformTextLayer(layer, 'move', {x:110,y:90}, {x:150,y:125});
+  assert.equal(moved.x, 140);
+  assert.equal(moved.y, 115);
+  const side = transformTextLayer(layer, 'right', {x:300,y:130}, {x:340,y:130});
+  assert.equal(side.width, 240);
+  assert.equal(side.fontSize, layer.fontSize);
+  const corner = transformTextLayer(layer, 'bottom-right', {x:300,y:180}, {x:400,y:230});
+  assert.ok(Math.abs(corner.width - 300) < 1e-9);
+  assert.ok(Math.abs(corner.height - 150) < 1e-9);
+  assert.ok(Math.abs(corner.fontSize - layer.fontSize * 1.5) < 1e-9);
+  assert.equal(corner.type, 'text');
+  assert.equal(corner.text, layer.text);
 });
