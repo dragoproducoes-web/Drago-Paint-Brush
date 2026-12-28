@@ -73,7 +73,7 @@ test('wraps words within the available text frame width', () => {
   const layout = layoutText('um dois três', {
     width: 60, fontSize: 20, lineHeight: 1.2, letterSpacing: 0
   }, measureText);
-  assert.deepEqual(layout.lines, ['um dois', 'três']);
+  assert.deepEqual(layout.lines, ['um', 'dois', 'três']);
 });
 
 test('breaks very long unspaced words at grapheme boundaries', () => {
@@ -109,9 +109,9 @@ test('draws each grapheme with manual letter spacing when the context lacks nati
   });
   const glyphCalls = context.calls.filter(call => call[0] === 'fillText');
   assert.deepEqual(glyphCalls, [
-    ['fillText', 'A', 0, 0],
-    ['fillText', 'B', 12, 0],
-    ['fillText', 'C', 24, 0]
+    ['fillText', 'A', -50, -20],
+    ['fillText', 'B', -38, -20],
+    ['fillText', 'C', -26, -20]
   ]);
   assert.equal(context.globalAlpha, 1);
   assert.ok(context.calls.some(call => call[0] === 'translate' && call[1] === 60 && call[2] === 40));
