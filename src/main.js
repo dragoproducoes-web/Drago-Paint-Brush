@@ -128,6 +128,7 @@ layerManager = new LayerManager({
     renderDocument();
     textPanel?.render();
     layerPanel?.render();
+    syncToolInspector();
     updateHistory();
   },
   onPreview:() => renderDocument()
@@ -682,6 +683,7 @@ function replaceDocument(nextDocument, nextSurfaces = null) {
   renderDocument();
   layerPanel?.render();
   textPanel?.render();
+  syncToolInspector();
   updateHistory();
   syncCanvasDisplay();
 }
