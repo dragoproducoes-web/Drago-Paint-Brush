@@ -91,7 +91,7 @@ test('serialization refuses missing raster surfaces rather than saving an incomp
   surfaces.delete('raster-extra');
   await assert.rejects(
     serializeProject(document,surfaces,encodeCanvas),
-    error=>error instanceof ProjectRestoreError && /surface/i.test(error.message)
+    error=>error instanceof ProjectRestoreError && /superfície raster/i.test(error.message)
   );
 });
 
