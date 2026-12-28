@@ -206,6 +206,10 @@ function setTool(tool) {
   if (tool !== 'eyedropper' && tool !== 'text') applyBrush();
   $$('.tool-button[data-tool]').forEach(button => button.classList.toggle('is-active', button.dataset.tool === tool));
   syncToolInspector();
+  if (tool === 'text') {
+    const selected = findLayer(documentModel, documentModel.selectedLayerId);
+    if (selected?.type === 'text' && selected.visible && !selected.locked) textPanel?.beginEdit();
+  }
   updateInfo();
   setStatus(`${toolLabels[tool]} selecionado`);
 }
