@@ -64,6 +64,17 @@ A entrega atual é um incremento integrado de **Fase 3 + antecipação da base d
 
 Esta entrega **não conclui** a Fase 3 nem a Fase 4. Grupos, máscaras, blend modes, seleção geral, filtros, ferramentas vetoriais completas, simetria, perspectiva, referência, animação, pixel art, exportações avançadas, ICC, formatos de projeto interoperáveis e simulação de pigmento permanecem em etapas próprias, conforme o prompt original.
 
+## Incremento autorizado em 29/12/2026
+
+Entrega de duas ferramentas geométricas raster:
+- Retângulo e Elipse com desenho por arraste e prévia no canvas transparente.
+- Shift restringe a proporção para quadrado/círculo.
+- Herda cor, tamanho, opacidade e estilo da ferramenta de pintura ativa.
+- Uma forma concluída corresponde a uma ação no histórico; cancelamento não grava pixels.
+- Atalhos R e O; cache offline v11.
+
+Esta entrega não cria objetos vetoriais editáveis nem formas preenchidas. Ferramentas de preenchimento, gradientes, seleção, Bézier e formas vetoriais continuam como etapas futuras.
+
 ## Regra de priorização
 
 Manter a qualidade do desenho e a estabilidade do que já funciona como critério superior à quantidade de controles. Cada etapa deve produzir uma versão testável, conservar dados e preservar a navegação da tela.
