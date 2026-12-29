@@ -125,7 +125,7 @@ export class DrawingEngine {
   }
 
   extendStroke(point) {
-    if (!this.isDrawing || this.lineState || !isValidPoint(point) || !this.gestureLayer) return false;
+    if (!this.isDrawing || this.lineState || this.shapeState || !isValidPoint(point) || !this.gestureLayer) return false;
     const context = this.gestureLayer.context;
     const raw = { x: point.x, y: point.y, pressure: point.pressure ?? 1 };
     const smoothing = this.brush.smoothing;
@@ -300,6 +300,7 @@ export class DrawingEngine {
   }
 
   endStroke() {
+    if (this.shapeState) return false;
     if (this.lineState) return this.endLine();
     if (!this.isDrawing || !this.gestureLayer) return false;
     const context = this.gestureLayer.context;
