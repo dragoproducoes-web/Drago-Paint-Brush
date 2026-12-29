@@ -342,3 +342,26 @@ test('canvas startup does not bind events to the removed legacy brush preset con
   assert.match(main, /\$\('#zoom-out'\)\.addEventListener/);
   assert.match(main, /viewport\.addEventListener\('wheel'/);
 });
+
+
+test('rectangle and ellipse are real tools with dedicated keyboard shortcuts', () => {
+  assert.match(markup, /data-tool="rectangle"/);
+  assert.match(markup, /data-tool="ellipse"/);
+  assert.match(main, /rectangle:'Retângulo'/);
+  assert.match(main, /ellipse:'Elipse'/);
+  assert.match(main, /r:'rectangle'/);
+  assert.match(main, /o:'ellipse'/);
+});
+
+test('shape tools inherit the last paint tool and route pointer gestures through preview and commit', () => {
+  assert.match(main, /state\.tool === 'rectangle' \|\| state\.tool === 'ellipse'/);
+  assert.match(main, /engine\.beginShape\(state\.tool, point\)/);
+  assert.match(main, /engine\.updateShape\(point, \{constrain:event\.shiftKey\}\)/);
+  assert.match(main, /engine\.endShape\(point, \{constrain:event\.shiftKey\}\)/);
+  assert.match(main, /engine\.cancelShape\(\)/);
+  assert.match(main, /if \(cancel\) engine\.cancelShape\(\)/);
+});
+
+test('basic shape tools invalidate the old offline cache', () => {
+  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v11['"]/);
+});
