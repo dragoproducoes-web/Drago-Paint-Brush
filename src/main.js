@@ -28,7 +28,7 @@ const stageInner = $('.stage-inner');
 const projectStore = new ProjectStore();
 const toolLabels = {
   brush:'Pincel', pencil:'Lápis', marker:'Marcador', charcoal:'Carvão',
-  eraser:'Borracha', line:'Linha', eyedropper:'Conta-gotas', text:'Texto'
+  eraser:'Borracha', line:'Linha', rectangle:'Retângulo', ellipse:'Elipse', eyedropper:'Conta-gotas', text:'Texto'
 };
 let documentModel = createDocument();
 let rasterSurfaces = createDocumentRasterSurfaces(documentModel);
@@ -186,7 +186,7 @@ function setZoom(value, event = null) {
 
 function applyBrush() {
   engine.setBrush({
-    tool:state.tool === 'eyedropper' || state.tool === 'line' || state.tool === 'text' ? state.lastPaintTool : state.tool,
+    tool:state.tool === 'eyedropper' || state.tool === 'line' || state.tool === 'rectangle' || state.tool === 'ellipse' || state.tool === 'text' ? state.lastPaintTool : state.tool,
     size:state.size, opacity:state.opacity, smoothing:state.smoothing,
     color:state.color, pressure:state.pressure
   });
@@ -202,10 +202,16 @@ function syncToolInspector() {
 
 function setTool(tool) {
   if (!toolLabels[tool]) return;
+  if (engine.shapeState && state.activePointer !== null) {
+    const pointerId = state.activePointer;
+    engine.cancelShape();
+    state.activePointer = null;
+    if (canvas.hasPointerCapture?.(pointerId)) canvas.releasePointerCapture(pointerId);
+  }
   if (state.tool !== tool) textPanel?.commit();
   state.tool = tool;
   renderSelectionOverlay();
-  if (tool !== 'eyedropper' && tool !== 'line' && tool !== 'text') state.lastPaintTool = tool;
+  if (tool !== 'eyedropper' && tool !== 'line' && tool !== 'rectangle' && tool !== 'ellipse' && tool !== 'text') state.lastPaintTool = tool;
   if (tool !== 'eyedropper' && tool !== 'text') applyBrush();
   $$('.tool-button[data-tool]').forEach(button => button.classList.toggle('is-active', button.dataset.tool === tool));
   syncToolInspector();
@@ -558,12 +564,21 @@ function finishPointer(event, cancel = event.type === 'pointercancel') {
     finishTextInteraction(cancel);
   } else {
     const point = canvasPoint(event);
-    if (state.tool === 'line') engine.endLine(point);
-    else engine.endStroke();
-    updateHistory();
-    if (!cancel) {
-      setStatus('Traço concluído');
-      scheduleAutosave();
+    if (engine.shapeState) {
+      const committed = cancel ? engine.cancelShape() : engine.endShape(point, {constrain:event.shiftKey});
+      updateHistory();
+      if (committed && !cancel) {
+        setStatus('Forma concluída');
+        scheduleAutosave();
+      }
+    } else {
+      if (engine.lineState) engine.endLine(point);
+      else engine.endStroke();
+      updateHistory();
+      if (!cancel) {
+        setStatus('Traço concluído');
+        scheduleAutosave();
+      }
     }
   }
 
@@ -589,7 +604,9 @@ canvas.addEventListener('pointerdown', event => {
     return;
   }
   applyBrush();
-  const started = state.tool === 'line' ? engine.beginLine(point) : engine.beginStroke(point);
+  const started = state.tool === 'line' ? engine.beginLine(point)
+    : state.tool === 'rectangle' || state.tool === 'ellipse' ? engine.beginShape(state.tool, point)
+    : engine.beginStroke(point);
   if (started) {
     state.activePointer = event.pointerId;
     canvas.setPointerCapture?.(event.pointerId);
@@ -608,7 +625,8 @@ canvas.addEventListener('pointermove', event => {
   if (state.activePointer === event.pointerId && point) {
     if (state.textCreation) updateTextCreation(point);
     else if (state.textTransform) updateTextTransform(point);
-    else if (state.tool === 'line') engine.updateLine(point);
+    else if (engine.shapeState) engine.updateShape(point, {constrain:event.shiftKey});
+    else if (engine.lineState) engine.updateLine(point);
     else engine.extendStroke(point);
   } else if (state.tool === 'text' && point) {
     canvas.style.cursor = textCursorAtPoint(point);
@@ -834,7 +852,7 @@ window.addEventListener('keydown',event=>{
   if (command&&event.key.toLowerCase()==='n') {event.preventDefault();newDocument();return;}
   if (event.key==='+'||event.key==='=') setZoom(state.zoom*1.2);
   if (event.key==='-') setZoom(state.zoom/1.2);
-  const tools={b:'brush',p:'pencil',m:'marker',c:'charcoal',e:'eraser',l:'line',i:'eyedropper',t:'text'};
+  const tools={b:'brush',p:'pencil',m:'marker',c:'charcoal',e:'eraser',l:'line',r:'rectangle',o:'ellipse',i:'eyedropper',t:'text'};
   if(tools[event.key.toLowerCase()])setTool(tools[event.key.toLowerCase()]);
 });
 
