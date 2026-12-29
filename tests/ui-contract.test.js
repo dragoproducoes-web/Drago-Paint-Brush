@@ -359,7 +359,7 @@ test('shape tools inherit the last paint tool and route pointer gestures through
   assert.match(main, /engine\.updateShape\(point, \{constrain:event\.shiftKey\}\)/);
   assert.match(main, /engine\.endShape\(point, \{constrain:event\.shiftKey\}\)/);
   assert.match(main, /engine\.cancelShape\(\)/);
-  assert.match(main, /if \(cancel\) engine\.cancelShape\(\)/);
+  assert.ok(main.includes('if (cancel) committed = engine.cancelShape()'));
 });
 
 test('basic shape tools invalidate the old offline cache', () => {
