@@ -365,3 +365,12 @@ test('shape tools inherit the last paint tool and route pointer gestures through
 test('basic shape tools invalidate the old offline cache', () => {
   assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v11['"]/);
 });
+
+
+test('shape tools preserve the selected paint style and cancel safely when switching tools mid-gesture', () => {
+  const brush = main.slice(main.indexOf('function applyBrush()'), main.indexOf('function syncToolInspector()'));
+  assert.match(brush, /state\.tool === 'rectangle' \|\| state\.tool === 'ellipse'/);
+  const switchTool = main.slice(main.indexOf('function setTool('), main.indexOf('function setColor('));
+  assert.match(switchTool, /engine\.shapeState && state\.activePointer !== null/);
+  assert.match(switchTool, /engine\.cancelShape\(\)/);
+});
