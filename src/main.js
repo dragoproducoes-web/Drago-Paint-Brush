@@ -565,7 +565,9 @@ function finishPointer(event, cancel = event.type === 'pointercancel') {
   } else {
     const point = canvasPoint(event);
     if (engine.shapeState) {
-      const committed = cancel ? engine.cancelShape() : engine.endShape(point, {constrain:event.shiftKey});
+      let committed = false;
+      if (cancel) committed = engine.cancelShape();
+      else committed = engine.endShape(point, {constrain:event.shiftKey});
       updateHistory();
       if (committed && !cancel) {
         setStatus('Forma concluída');
