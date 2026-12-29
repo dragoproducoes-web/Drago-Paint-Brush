@@ -1,6 +1,6 @@
 # Drago Paint Studio Basic Shape Tools Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax.
 
 **Goal:** Add real outline rectangle and ellipse tools with live preview, Shift constraints and shared undo/redo.
 
@@ -39,11 +39,11 @@
 - `type` is exactly `'rectangle'` or `'ellipse'`.
 - Shape preview draws only to `previewContext`; final geometry draws once to the captured layer context and calls the existing `finishGesture(label)`.
 
-- [ ] Write tests for rectangle preview/commit/undo/redo, ellipse preview/commit, Shift square/circle constraints, reverse drags, cancellation, and degenerate gestures.
-- [ ] Push tests only and verify GitHub Actions fails for the expected missing shape API.
-- [ ] Implement the minimal generic shape gesture and preview renderer.
-- [ ] Run the full test suite and syntax checks; confirm all tests pass.
-- [ ] Commit the engine implementation.
+- [x] Write tests for rectangle preview/commit/undo/redo, ellipse preview/commit, Shift square/circle constraints, reverse drags, cancellation, and degenerate gestures.
+- [x] Push tests only and verify GitHub Actions fails for the expected missing shape API.
+- [x] Implement the minimal generic shape gesture and preview renderer.
+- [x] Run the full test suite and syntax checks; confirm all tests pass.
+- [x] Commit the engine implementation.
 
 ### Task 2: Tool rail and pointer integration
 
@@ -59,12 +59,12 @@
 - Both shape tools use the existing `lastPaintTool` style mapping, like Line.
 - Service worker cache advances from `drago-paint-studio-v10` to `drago-paint-studio-v11`.
 
-- [ ] Add buttons and UI contract tests for labels, shortcuts, preview and cancel wiring.
-- [ ] Run tests to verify the new UI contract fails before the integration.
-- [ ] Wire tool labels, shortcuts, active paint style and pointer lifecycle.
-- [ ] Bump service-worker cache to v11.
-- [ ] Run full tests and all JavaScript syntax checks.
-- [ ] Inspect the complete diff against the base commit and open a PR to main.
+- [x] Add buttons and UI contract tests for labels, shortcuts, preview and cancel wiring.
+- [x] Run tests to verify the new UI contract fails before the integration.
+- [x] Wire tool labels, shortcuts, active paint style and pointer lifecycle.
+- [x] Bump service-worker cache to v11.
+- [x] Run full tests and all JavaScript syntax checks.
+- [x] Inspect the complete diff against the base commit and open a PR to main.
 
 ## Closing checks
 - Full `npm test` suite must pass in GitHub Actions.
