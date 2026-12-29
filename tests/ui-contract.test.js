@@ -81,7 +81,7 @@ test('canvas viewport explicitly preserves vertical and horizontal scrolling', (
 });
 
 test('scrolling layout changes invalidate the previous offline cache', () => {
-  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v10['"]/);
+  assert.match(serviceWorker, /CACHE_NAME=['"]drago-paint-studio-v11['"]/);
 });
 
 test('desktop canvas viewport stays bounded by the browser window while the inspector can extend the page', () => {
@@ -256,7 +256,7 @@ test('offline app shell caches every module imported by the layered editor', () 
   ]) {
     assert.ok(serviceWorker.includes(path), 'Missing offline cache entry: ' + path);
   }
-  assert.match(serviceWorker, /drago-paint-studio-v10/);
+  assert.match(serviceWorker, /drago-paint-studio-v11/);
 });
 
 test('native document workflow no longer exposes the flattened-canvas engine bridge', () => {
