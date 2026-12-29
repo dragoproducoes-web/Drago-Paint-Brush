@@ -14,6 +14,8 @@ class FakeContext {
   beginPath() { this.operations.push(['beginPath']); }
   moveTo(x, y) { this.operations.push(['moveTo', x, y]); }
   lineTo(x, y) { this.operations.push(['lineTo', x, y]); }
+  rect(x, y, width, height) { this.operations.push(['rect', x, y, width, height]); }
+  ellipse(x, y, radiusX, radiusY, rotation, startAngle, endAngle) { this.operations.push(['ellipse', x, y, radiusX, radiusY, rotation, startAngle, endAngle]); }
   stroke() { this.operations.push(['stroke', this.lineWidth, this.globalAlpha, this.globalCompositeOperation, this.strokeStyle]); }
   clearRect(x, y, width, height) { this.operations.push(['clearRect', x, y, width, height]); }
   fillRect(x, y, width, height) { this.operations.push(['fillRect', x, y, width, height, this.fillStyle]); }
@@ -179,4 +181,97 @@ test('typed document engine exposes no obsolete flattened-document lifecycle met
   assert.equal(engine.setDocumentSize, undefined);
   assert.equal(engine.drawImage, undefined);
   assert.equal(engine.paintPaper, undefined);
+});
+
+
+test('rectangle previews without touching pixels, then commits one undoable outline', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const { engine, history } = createEngine(raster.layer, { previewContext });
+  engine.setBrush({ tool:'brush', color:'#e45f4f', size:8, opacity:0.6 });
+
+  assert.equal(engine.beginShape('rectangle', {x:80,y:60}), true);
+  assert.equal(engine.updateShape({x:20,y:10}), true);
+  assert.deepEqual(previewContext.operations.find(operation => operation[0] === 'rect'), ['rect',20,10,60,50]);
+  assert.equal(raster.context.operations.length, 0);
+  assert.equal(history.canUndo, false);
+
+  assert.equal(engine.endShape({x:20,y:10}), true);
+  assert.deepEqual(raster.context.operations.find(operation => operation[0] === 'rect'), ['rect',20,10,60,50]);
+  assert.ok(previewContext.operations.some(operation => operation[0] === 'clearRect'));
+  assert.equal(history.canUndo, true);
+  assert.equal(engine.undo(), true);
+  assert.equal(engine.redo(), true);
+});
+
+test('ellipse preview and commit use the dragged bounds center and radii', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const { engine, history } = createEngine(raster.layer, { previewContext });
+
+  assert.equal(engine.beginShape('ellipse', {x:10,y:20}), true);
+  assert.equal(engine.updateShape({x:50,y:80}), true);
+  const preview = previewContext.operations.find(operation => operation[0] === 'ellipse');
+  assert.deepEqual(preview, ['ellipse',30,50,20,30,0,0,Math.PI*2]);
+  assert.equal(raster.context.operations.length, 0);
+  assert.equal(engine.endShape({x:50,y:80}), true);
+  assert.deepEqual(raster.context.operations.find(operation => operation[0] === 'ellipse'), preview);
+  assert.equal(history.canUndo, true);
+});
+
+test('Shift constrains reverse rectangle drags to a square', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const { engine } = createEngine(raster.layer, { previewContext });
+
+  assert.equal(engine.beginShape('rectangle', {x:80,y:70}), true);
+  assert.equal(engine.updateShape({x:30,y:50}, {constrain:true}), true);
+  assert.deepEqual(previewContext.operations.filter(operation => operation[0] === 'rect').at(-1), ['rect',30,20,50,50]);
+});
+
+test('Shift constrains ellipse drags to a circle', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const { engine } = createEngine(raster.layer, { previewContext });
+
+  assert.equal(engine.beginShape('ellipse', {x:10,y:10}), true);
+  assert.equal(engine.updateShape({x:50,y:30}, {constrain:true}), true);
+  assert.deepEqual(previewContext.operations.filter(operation => operation[0] === 'ellipse').at(-1), ['ellipse',30,30,20,20,0,0,Math.PI*2]);
+});
+
+test('cancelled shape gestures clear preview without changing pixels or history', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const { engine, history } = createEngine(raster.layer, { previewContext });
+
+  assert.equal(engine.beginShape('rectangle', {x:5,y:5}), true);
+  assert.equal(engine.updateShape({x:40,y:30}), true);
+  assert.equal(engine.cancelShape(), true);
+  assert.equal(engine.isDrawing, false);
+  assert.equal(raster.context.operations.length, 0);
+  assert.equal(history.canUndo, false);
+  assert.ok(previewContext.operations.some(operation => operation[0] === 'clearRect'));
+});
+
+test('degenerate shape gestures are discarded without empty history entries', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const { engine, history } = createEngine(raster.layer, { previewContext });
+
+  assert.equal(engine.beginShape('ellipse', {x:12,y:12}), true);
+  assert.equal(engine.endShape({x:12,y:12}), false);
+  assert.equal(engine.isDrawing, false);
+  assert.equal(raster.context.operations.length, 0);
+  assert.equal(history.canUndo, false);
+});
+
+
+test('shape gestures cannot fall through the freehand stroke lifecycle', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const {engine} = createEngine(raster.layer, {previewContext});
+  assert.equal(engine.beginShape('rectangle', {x:4,y:4}), true);
+  assert.equal(engine.extendStroke({x:30,y:20}), false);
+  assert.equal(engine.endStroke(), false);
+  assert.equal(engine.cancelShape(), true);
 });

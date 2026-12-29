@@ -1,4 +1,4 @@
-const CACHE_NAME='drago-paint-studio-v10';
+const CACHE_NAME='drago-paint-studio-v11';
 const APP_FILES=['./','./index.html','./styles.css','./manifest.webmanifest','./icons/icon.svg','./src/core.js','./src/engine.js','./src/storage.js','./src/viewport.js','./src/main.js',
   './src/document.js',
   './src/raster.js',
