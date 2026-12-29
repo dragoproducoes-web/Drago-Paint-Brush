@@ -264,3 +264,14 @@ test('degenerate shape gestures are discarded without empty history entries', ()
   assert.equal(raster.context.operations.length, 0);
   assert.equal(history.canUndo, false);
 });
+
+
+test('shape gestures cannot fall through the freehand stroke lifecycle', () => {
+  const raster = createLayer('paint');
+  const previewContext = new FakeContext();
+  const {engine} = createEngine(raster.layer, {previewContext});
+  assert.equal(engine.beginShape('rectangle', {x:4,y:4}), true);
+  assert.equal(engine.extendStroke({x:30,y:20}), false);
+  assert.equal(engine.endStroke(), false);
+  assert.equal(engine.cancelShape(), true);
+});
