@@ -33,6 +33,7 @@ export class DrawingEngine {
     this.lastPoint = null;
     this.rawLastPoint = null;
     this.lineState = null;
+    this.shapeState = null;
     this.gestureLayer = null;
     this.gestureBefore = null;
     this.canvas = null;
@@ -205,6 +206,99 @@ export class DrawingEngine {
     return true;
   }
 
+  beginShape(type, point) {
+    if (!['rectangle', 'ellipse'].includes(type) || !isValidPoint(point)
+      || this.isDrawing || !this.captureGestureLayer()) return false;
+    const start = {x:point.x, y:point.y, pressure:point.pressure ?? 1};
+    this.isDrawing = true;
+    this.shapeState = {type, start, end:start, constrain:false};
+    this.renderShapePreview();
+    this.onDocumentDirty('preview');
+    return true;
+  }
+
+  updateShape(point, {constrain = false} = {}) {
+    if (!this.shapeState || !isValidPoint(point)) return false;
+    this.shapeState.end = {x:point.x, y:point.y, pressure:point.pressure ?? 1};
+    this.shapeState.constrain = Boolean(constrain);
+    this.renderShapePreview();
+    this.onDocumentDirty('preview');
+    return true;
+  }
+
+  getShapeGeometry() {
+    if (!this.shapeState) return null;
+    const {start, end, constrain, type} = this.shapeState;
+    let dx = end.x - start.x;
+    let dy = end.y - start.y;
+    if (constrain) {
+      const size = Math.max(Math.abs(dx), Math.abs(dy));
+      dx = Math.sign(dx || 1) * size;
+      dy = Math.sign(dy || 1) * size;
+    }
+    const x = Math.min(start.x, start.x + dx);
+    const y = Math.min(start.y, start.y + dy);
+    const width = Math.abs(dx);
+    const height = Math.abs(dy);
+    if (width < 1 || height < 1) return null;
+    return type === 'rectangle'
+      ? {type, x, y, width, height}
+      : {type, centerX:x + width / 2, centerY:y + height / 2, radiusX:width / 2, radiusY:height / 2};
+  }
+
+  drawShape(context, geometry, pressure = 1) {
+    if (!geometry) return false;
+    this.configureContext(pressure, context);
+    context.beginPath();
+    if (geometry.type === 'rectangle') {
+      context.rect(geometry.x, geometry.y, geometry.width, geometry.height);
+    } else {
+      context.ellipse(geometry.centerX, geometry.centerY, geometry.radiusX, geometry.radiusY, 0, 0, Math.PI * 2);
+    }
+    context.stroke();
+    this.resetContextState(context);
+    return true;
+  }
+
+  renderShapePreview() {
+    if (!this.shapeState || !this.previewContext) return;
+    this.previewContext.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+    this.drawShape(this.previewContext, this.getShapeGeometry(), this.shapeState.start.pressure);
+  }
+
+  endShape(point = null, {constrain = false} = {}) {
+    if (!this.shapeState || !this.gestureLayer) return false;
+    if (isValidPoint(point)) this.updateShape(point, {constrain});
+    const geometry = this.getShapeGeometry();
+    this.previewContext?.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+    if (!geometry) {
+      this.cancelShape();
+      return false;
+    }
+    const {type, start} = this.shapeState;
+    this.drawShape(this.gestureLayer.context, geometry, start.pressure);
+    this.isDrawing = false;
+    this.shapeState = null;
+    this.lastPoint = null;
+    this.rawLastPoint = null;
+    this.finishGesture(type === 'rectangle' ? 'Retângulo' : 'Elipse');
+    return true;
+  }
+
+  cancelShape() {
+    if (!this.shapeState) return false;
+    this.previewContext?.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+    this.shapeState = null;
+    this.isDrawing = false;
+    this.lastPoint = null;
+    this.rawLastPoint = null;
+    this.gestureLayer = null;
+    this.gestureBefore = null;
+    this.resetContextState(this.context);
+    this.onDocumentDirty('preview');
+    return true;
+  }
+
   endStroke() {
     if (this.lineState) return this.endLine();
     if (!this.isDrawing || !this.gestureLayer) return false;
@@ -226,12 +320,14 @@ export class DrawingEngine {
   }
 
   undo() {
-    if (this.isDrawing) this.endStroke();
+    if (this.shapeState) this.cancelShape();
+    else if (this.isDrawing) this.endStroke();
     return this.history.undo();
   }
 
   redo() {
-    if (this.isDrawing) this.endStroke();
+    if (this.shapeState) this.cancelShape();
+    else if (this.isDrawing) this.endStroke();
     return this.history.redo();
   }
 
